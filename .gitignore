@@ -1,0 +1,16 @@
+work/
+*.app/
+.DS_Store
+dist/
+*.dmg
+*.dSYM/
+*.o
+*.xcuserstate
+xcuserdata/
+__pycache__/
+.env
+.env.*
+*.p12
+*.p8
+*.key
+*.mobileprovision

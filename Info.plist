@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Camera Raw Image</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.camera-raw-image</string>
+				<string>com.adobe.raw-image</string>
+				<string>public.jpeg</string>
+				<string>public.tiff</string>
+				<string>public.heic</string>
+				<string>public.heif</string>
+				<string>public.png</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Photo Folder</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.folder</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleExecutable</key>
+	<string>RawGo</string>
+	<key>CFBundleIconFile</key>
+	<string>RawGo</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.lesa.RawGo</string>
+	<key>CFBundleName</key>
+	<string>RawGo</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>2.6.23</string>
+	<key>CFBundleVersion</key>
+	<string>47</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Open in RawGo</string>
+				<key>ru</key>
+				<string>Открыть в RawGo</string>
+				<key>en</key>
+				<string>Open in RawGo</string>
+				<key>de</key>
+				<string>In RawGo öffnen</string>
+				<key>fr</key>
+				<string>Ouvrir dans RawGo</string>
+				<key>es</key>
+				<string>Abrir en RawGo</string>
+				<key>it</key>
+				<string>Apri in RawGo</string>
+				<key>sr</key>
+				<string>Отвори у RawGo</string>
+				<key>zh-Hans</key>
+				<string>在 RawGo 中打开</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>openFoldersInRawGo</string>
+			<key>NSPortName</key>
+			<string>RawGo</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.folder</string>
+				<string>public.jpeg</string>
+				<string>public.tiff</string>
+				<string>public.png</string>
+				<string>public.heic</string>
+				<string>public.heif</string>
+				<string>public.camera-raw-image</string>
+				<string>com.adobe.raw-image</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Open in Camera Raw</string>
+				<key>ru</key>
+				<string>Открыть в Camera Raw</string>
+				<key>en</key>
+				<string>Open in Camera Raw</string>
+				<key>de</key>
+				<string>In Camera Raw öffnen</string>
+				<key>fr</key>
+				<string>Ouvrir dans Camera Raw</string>
+				<key>es</key>
+				<string>Abrir en Camera Raw</string>
+				<key>it</key>
+				<string>Apri in Camera Raw</string>
+				<key>sr</key>
+				<string>Отвори у Camera Raw</string>
+				<key>zh-Hans</key>
+				<string>在 Camera Raw 中打开</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>openInCameraRaw</string>
+			<key>NSPortName</key>
+			<string>RawGo</string>
+			<key>NSRequiredContext</key>
+			<dict/>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.folder</string>
+				<string>public.jpeg</string>
+				<string>public.tiff</string>
+				<string>public.png</string>
+				<string>public.heic</string>
+				<string>public.heif</string>
+				<string>public.camera-raw-image</string>
+				<string>com.adobe.raw-image</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+</dict>
+</plist>
