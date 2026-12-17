@@ -646,6 +646,13 @@ static NSString *megabytes(unsigned long long bytes){
  }
 }
 @end
+// Uniform scale. Keep at least 84% of each dimension visible.
+static CGFloat viewerScale(NSSize area,NSSize image,BOOL fill){
+ if(area.width<=0||area.height<=0||image.width<=0||image.height<=0)return 0;
+ CGFloat sx=area.width/image.width,sy=area.height/image.height;
+ CGFloat fit=MIN(sx,sy),cover=MAX(sx,sy);
+ return fill&&fit>=.84*cover?cover:fit;
+}
 @interface PhotoView:NSImageView
 @property(copy) void (^toggle)(void);
 @property NSPoint start,origin;
@@ -673,7 +680,7 @@ static NSString *megabytes(unsigned long long bytes){
  id settingsClicks,otherClicks;
  RGGalleryBar *top;NSVisualEffectView *bottom;NSView *afterNav,*afterZoom;RGDivider *divider;CGFloat railWidth;NSButton *addFirst;
  RGSurface *surface;NSView *brand;NSButton *releaseBadge;__weak NSButton *updateButton;NSVisualEffectView *material;NSView *tint;NSButton *preferences,*compactButton;NSTextField *folderHeading;NSTextField *nameLabel,*versionLabel,*cameraLabel;NSButton *smaller,*larger,*railAdd;NSTextField *tally;
- NSButton *side,*layout,*pick,*more,*edit,*clear,*fav,*swap,*zoomButton,*back,*info,*prev,*next;
+ NSButton *side,*layout,*pick,*more,*edit,*clear,*fav,*swap,*zoomButton,*fillButton,*back,*info,*prev,*next;
  NSSlider *slider;
  NSTextField *caption,*count,*empty;RGInspector *details;
  PhotoView *photo;
@@ -701,7 +708,7 @@ static NSString *megabytes(unsigned long long bytes){
  int mode,sort;
  CGFloat scale,zoom,sourceEdge,offset;
  NSMutableDictionary<NSString*,NSDictionary*> *layoutZoom;
- BOOL manualZoom,maximumZoom,keyboardFocus,panel,recursive,reverse,filter,selecting,single,showInfo,busy,failed;
+ BOOL autoFill,manualZoom,maximumZoom,keyboardFocus,panel,recursive,reverse,filter,selecting,single,showInfo,busy,failed;
  NSInteger current;
  NSUInteger epoch,serial,reflowGeneration;
  NSTimer *hide,*poll,*snapTimer,*scrollIdle,*ratioTimer;
@@ -805,6 +812,7 @@ static NSString *megabytes(unsigned long long bytes){
  stars=[NSMutableSet setWithArray:[prefs arrayForKey:@"Hearts"]?:@[]];chosen=[NSMutableSet set];
  paths=[prefs arrayForKey:@"Folders"]?:@[];
  showInfo=[prefs boolForKey:@"ShowExif"];
+ autoFill=[prefs boolForKey:@"AutoFillPhoto"];
  panel=YES;railWidth=[prefs doubleForKey:@"FolderWidth"]?:265;scale=285;
  _window=[[RGWindow alloc]initWithContentRect:R(0,0,1180,760) styleMask:NSWindowStyleMaskFullSizeContentView|NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskResizable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
  _window.titleVisibility=NSWindowTitleHidden;_window.titlebarAppearsTransparent=YES;_window.titlebarSeparatorStyle=NSTitlebarSeparatorStyleNone;
@@ -881,6 +889,7 @@ static NSString *megabytes(unsigned long long bytes){
  prev=btn(bottom,@"‹",self,@selector(step:));next=btn(bottom,@"›",self,@selector(step:));prev.tag=-1;next.tag=1;
  symbol(prev,@"chevron.left",RGText(@"Назад"));symbol(next,@"chevron.right",RGText(@"Вперёд"));
  fav=btn(bottom,@"",self,@selector(heart:));swap=btn(bottom,@"",self,@selector(change:));
+ fillButton=btn(bottom,@"",self,@selector(togglePhotoFill:));
  zoomButton=btn(bottom,@"FIT",self,@selector(actual:));
  zoomButton.font=[NSFont monospacedDigitSystemFontOfSize:14 weight:NSFontWeightMedium];
  info=btn(bottom,@"EXIF",self,@selector(exif:));info.toolTip=RGText(@"Информация");
@@ -1547,7 +1556,7 @@ static NSString *zoomKey(int layout){
 -(void)controls{
  CGFloat w=NSWidth(scroll.frame),available=NSWidth(_window.contentView.bounds)-24;
  BOOL compact=w<940;
- CGFloat baseWidth=compact?588:740,formatWidth=0;
+ CGFloat baseWidth=compact?622:786,formatWidth=0;
  if(single&&items[current].others.count){
   NSArray<RGPhoto*> *versions=items[current].versions;
   NSMutableArray *names=[NSMutableArray arrayWithCapacity:versions.count];
@@ -1574,7 +1583,7 @@ static NSString *zoomKey(int layout){
  if(!single)bottom.alphaValue=1;
  afterNav.hidden=afterZoom.hidden=!single;
  count.hidden=clear.hidden=single;
- for(NSView *v in @[back,caption,prev,next,swap,fav,info,zoomButton])v.hidden=!single;
+ for(NSView *v in @[back,caption,prev,next,swap,fav,info,zoomButton,fillButton])v.hidden=!single;
  edit.frame=R(b-217,10,205,40);
  if(single){
   RGPhoto *p=items[current];
@@ -1599,11 +1608,17 @@ static NSString *zoomKey(int layout){
   zoomPill.needsDisplay=YES;
   zoomButton.contentTintColor=mint();
   zoomButton.toolTip=zoom?RGText(@"Вписать"):RGText(@"100% оригинала");
+  fillButton.frame=R(x,10,step,40);x+=step;
+  symbol(fillButton,@"arrow.up.left.and.arrow.down.right",RGText(@"Автозаполнение при близких пропорциях"));
+  fillButton.contentTintColor=autoFill?mint():nil;
+  ((RGPill*)fillButton).active=autoFill;
+  fillButton.accessibilityValue=autoFill?@YES:@NO;
+  fillButton.needsDisplay=YES;
   afterZoom.frame=R(x+gutter/2,19,1,22);x+=gutter;
   fav.frame=R(x,10,step,40);x+=step;symbol(fav,[self starred:p]?@"heart.fill":@"heart",RGText(@"Отметить"));
   info.frame=R(x,10,compact?53:56,40);x+=NSWidth(info.frame);info.contentTintColor=showInfo?mint():nil;
   more.frame=R(x,10,step,40);x+=step+6;
-  for(RGPill *button in @[back,prev,next,swap,fav,zoomButton,info])button.plain=YES;
+  for(RGPill *button in @[back,prev,next,swap,fav,zoomButton,fillButton,info])button.plain=YES;
   edit.frame=R(x,10,b-x-10,40);
   NSURL *url=[self output:p];edit.title=[@"Camera Raw · " stringByAppendingString:formatName(url)];
  }else if(chosen.count){
@@ -1756,13 +1771,21 @@ static NSString *zoomKey(int layout){
   }}];[loader addOperation:op];
  }
 }
+-(void)togglePhotoFill:(id)sender{
+ if(!single)return;
+ autoFill=!autoFill;[prefs setBool:autoFill forKey:@"AutoFillPhoto"];
+ manualZoom=NO;zoom=0;
+ [self fit];[self controls];[self reveal];
+}
 -(void)fit{
  NSSize sz=scroll.contentSize,d=photo.image.size;if(!d.width||!d.height)return;
  // Zoom is a ratio of display pixels to original pixels, independent of preview resolution.
- CGFloat f=zoom?zoom*(sourceEdge?:MAX(d.width,d.height))/(_window.backingScaleFactor*MAX(d.width,d.height)):MIN(sz.width/d.width,sz.height/d.height);
+ CGFloat f=zoom?zoom*(sourceEdge?:MAX(d.width,d.height))/(_window.backingScaleFactor*MAX(d.width,d.height)):viewerScale(sz,d,autoFill);
  CGFloat w=d.width*f,h=d.height*f;
- board.frame=R(0,0,MAX(w,sz.width),MAX(h,sz.height));if(!zoom)[board scrollPoint:NSZeroPoint];
- photo.frame=R(MAX(0,(sz.width-w)/2),MAX(0,(sz.height-h)/2),w,h);
+ // Only manual zoom should create a scrollable canvas. Center any crop.
+ board.frame=R(0,0,zoom?MAX(w,sz.width):sz.width,zoom?MAX(h,sz.height):sz.height);
+ if(!zoom)[board scrollPoint:NSZeroPoint];
+ photo.frame=R((NSWidth(board.bounds)-w)/2,(NSHeight(board.bounds)-h)/2,w,h);
  board.single=!zoom;
 }
 -(void)reveal{
@@ -1965,11 +1988,12 @@ static NSString *zoomKey(int layout){
  if(!sourceEdge)return;
  CGFloat pixels=_window.backingScaleFactor/sourceEdge;
  CGFloat ratio=MAX(NSWidth(r),NSHeight(r))*pixels;
- CGFloat base=MIN(NSWidth(vis)/photo.image.size.width,NSHeight(vis)/photo.image.size.height)*MAX(photo.image.size.width,photo.image.size.height)*pixels;
+ CGFloat base=viewerScale(scroll.contentSize,photo.image.size,autoFill)*MAX(photo.image.size.width,photo.image.size.height)*pixels;
  CGFloat targetZoom=MIN(MAX(12,base),ratio*(1+factor));
  BOOL atFit=ratio>=base-.00001;
  manualZoom=YES;zoom=(atFit&&targetZoom<=base)?0:MAX(.01,targetZoom);
  [self fit];[self controls];[self reveal];r=photo.frame;
+ if(!zoom)return;
  [board scrollPoint:NSMakePoint(r.origin.x+fx*NSWidth(r)-before.x+vis.origin.x,r.origin.y+fy*NSHeight(r)-before.y+vis.origin.y)];
 }
 -(void)resize:(id)sender{

@@ -234,3 +234,4 @@
 "Не удалось открыть ссылку GitHub." = "Der GitHub-Link konnte nicht geöffnet werden.";
 "Не удалось проверить обновления RawGo. Попробуйте позже." = "Die Suche nach RawGo-Updates ist fehlgeschlagen. Versuche es später erneut.";
 "Установлена актуальная версия RawGo %@." = "RawGo %@ ist aktuell.";
+"Автозаполнение при близких пропорциях" = "Bei ähnlichem Seitenverhältnis die Ansicht ausfüllen";

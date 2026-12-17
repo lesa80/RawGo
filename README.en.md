@@ -23,6 +23,12 @@ Browse photos in a grid, in rows, in a horizontal filmstrip or one at a time. Pi
 
 ![Single photo](docs/screenshots/viewer.jpg)
 
+### Auto-fill
+
+Open a photo and click the diagonal arrows next to the zoom control in the bottom toolbar. When the photo and viewing area have similar aspect ratios, RawGo fills the view without distortion, cropping up to 8% from each of two opposite edges. Otherwise, the entire photo stays visible. Auto-fill is off by default. RawGo remembers your choice between sessions.
+
+![Auto-fill](docs/screenshots/auto-fill.png)
+
 [View another photo without the EXIF panel](docs/screenshots/river.jpg)
 
 ## Quick start

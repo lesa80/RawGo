@@ -23,6 +23,12 @@ Betrachte deine Fotos im Raster, in Reihen, als horizontalen Filmstreifen oder e
 
 ![Einzelbild](docs/screenshots/viewer.jpg)
 
+### Ansicht automatisch ausfüllen
+
+Öffne ein Foto und klicke in der unteren Leiste neben der Zoomsteuerung auf die diagonalen Pfeile. Bei ähnlichen Seitenverhältnissen füllt das Foto die Ansicht ohne Verzerrung aus. Dabei werden an zwei gegenüberliegenden Rändern jeweils höchstens 8 % abgeschnitten. Andernfalls bleibt das ganze Bild sichtbar. Die Funktion ist standardmäßig ausgeschaltet. RawGo merkt sich deine Wahl für den nächsten Start.
+
+![Ansicht automatisch ausfüllen](docs/screenshots/auto-fill.png)
+
 [Weiteres Foto ohne EXIF-Anzeige ansehen](docs/screenshots/river.jpg)
 
 ## Schnellstart

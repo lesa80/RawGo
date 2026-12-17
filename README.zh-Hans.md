@@ -23,6 +23,12 @@
 
 ![单张照片](docs/screenshots/viewer.jpg)
 
+### 自动填满视图
+
+打开单张照片，点按底部工具栏中缩放控件旁的对角箭头按钮。当照片与显示区域的宽高比接近时，RawGo 会等比放大照片以填满视图，仅在上下或左右两侧各裁去最多 8%。如果宽高比相差较大，则会完整显示照片。此功能默认关闭，RawGo 会在下次启动时保留你的选择。
+
+![自动填满视图](docs/screenshots/auto-fill.png)
+
 [查看另一张隐藏 EXIF 面板的照片](docs/screenshots/river.jpg)
 
 ## 快速上手

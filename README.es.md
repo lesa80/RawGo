@@ -23,6 +23,12 @@ Explora tus fotos en cuadrícula, en filas, en una tira horizontal o de una en u
 
 ![Vista individual](docs/screenshots/viewer.jpg)
 
+### Relleno automático
+
+Abre una foto y pulsa las flechas diagonales junto al zoom en la barra inferior. Si las proporciones de la foto y del área de visualización son similares, RawGo llena la vista sin deformar la imagen y recorta como máximo un 8 % de cada uno de los dos bordes opuestos. Si no, se muestra la foto completa. La opción está desactivada de forma predeterminada. RawGo recuerda tu elección entre sesiones.
+
+![Relleno automático](docs/screenshots/auto-fill.png)
+
 [Ver otra foto sin el panel EXIF](docs/screenshots/river.jpg)
 
 ## Inicio rápido

@@ -23,6 +23,12 @@ Sfoglia le foto in una griglia, per righe, in una pellicola orizzontale o una al
 
 ![Foto singola](docs/screenshots/viewer.jpg)
 
+### Riempimento automatico
+
+Apri una foto e fai clic sulle frecce diagonali accanto allo zoom nella barra inferiore. Se le proporzioni della foto e dell’area di visualizzazione sono simili, RawGo riempie la vista senza deformare l’immagine, ritagliando al massimo l’8% da ciascuno dei due bordi opposti. Altrimenti la foto rimane visibile per intero. La funzione è disattivata per impostazione predefinita. RawGo ricorda la scelta tra una sessione e l’altra.
+
+![Riempimento automatico](docs/screenshots/auto-fill.png)
+
 [Guarda un’altra foto senza il pannello EXIF](docs/screenshots/river.jpg)
 
 ## Guida rapida

@@ -23,6 +23,12 @@ Parcourez vos photos en grille, en rangées, en pellicule horizontale ou une par
 
 ![Vue individuelle](docs/screenshots/viewer.jpg)
 
+### Remplissage automatique
+
+Ouvrez une photo et cliquez sur les flèches diagonales à côté du zoom dans la barre du bas. Si les proportions de la photo et de la zone d’affichage sont proches, RawGo remplit la vue sans déformer l’image et recadre au maximum 8 % sur chacun des deux bords opposés. Sinon, la photo reste visible en entier. Cette option est désactivée par défaut. RawGo conserve votre choix entre les sessions.
+
+![Remplissage automatique](docs/screenshots/auto-fill.png)
+
 [Voir une autre photo sans le panneau EXIF](docs/screenshots/river.jpg)
 
 ## Prise en main
