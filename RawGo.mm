@@ -5,6 +5,8 @@
 
 static NSString *const pluginPath=@"/Library/Application Support/Adobe/Plug-Ins/CC/File Formats/Camera Raw.plugin";
 #include "Version.h"
+#include "AppUpdates.h"
+#include "InitialSettings.h"
 static NSString *const extensions=@"dng cr2 cr3 crw nef nrw arw sr2 srf raf orf rw2 raw pef srw rwl 3fr iiq mos mef mrw dcr kdc erf fff x3f gpr bay cap r3d jpg jpeg jpe tif tiff heic heif png";
 static BOOL supported(NSURL *url){
  if(!url.isFileURL)return NO;
@@ -97,6 +99,7 @@ static BOOL directory(NSURL *u){
 }
 @end
 @interface Launcher:NSObject<NSApplicationDelegate,NSWindowDelegate>{
+ NSMenuItem *rawGoMenu,*autoMenu;BOOL checkingRawGo,manualRawGo;NSString *availableRawGo;
  Gallery *browser; NSView *history;NSButton *recent; BOOL browsing,preparing,compactMode;NSButton *returnButton;
  NSVisualEffectView *glass;NSView *wash;NSWindow *win;NSTextField *status,*line,*hint,*dropHeading;NSButton *folderButton;NSImageView *folderGlyph;NSButton *download,*choose,*clear;
  NSMutableOrderedSet<NSURL*> *finderFiles; NSTimer *finderTimer;
@@ -104,6 +107,61 @@ static BOOL directory(NSURL *u){
 }
 @end
 @implementation Launcher
+-(void)refreshUpdateMenu{
+ NSUserDefaults *d=NSUserDefaults.standardUserDefaults;
+ autoMenu.title=RGText(@"Автоматически проверять обновления RawGo");
+ autoMenu.state=![d boolForKey:@"DisableRawGoUpdates"];
+ rawGoMenu.title=checkingRawGo?RGText(@"Проверка обновлений…"):RGText(@"Проверить обновления…");
+}
+-(void)installUpdateMenu:(NSMenu*)menu{
+ rawGoMenu=[menu insertItemWithTitle:@"" action:@selector(checkRawGoNow:) keyEquivalent:@"" atIndex:4];
+ autoMenu=[menu insertItemWithTitle:@"" action:@selector(toggleRawGoUpdates:) keyEquivalent:@"" atIndex:5];
+ rawGoMenu.target=autoMenu.target=self;
+ [menu insertItem:NSMenuItem.separatorItem atIndex:6];
+ [self refreshUpdateMenu];
+}
+-(void)setRelease:(NSString*)remote{
+ NSString *local=[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
+ NSString *newVersion=rgNewer(local,remote)?remote:nil;
+ if(availableRawGo==newVersion||[availableRawGo isEqual:newVersion])return;
+ [availableRawGo release];availableRawGo=[newVersion copy];browser.availableVersion=availableRawGo;
+}
+-(void)offerRelease{
+ if(editing||!availableRawGo.length)return;
+ NSAlert *alert=[[[NSAlert alloc]init] autorelease];
+ alert.messageText=[NSString stringWithFormat:RGText(@"Доступна RawGo %@"),availableRawGo];
+ alert.informativeText=RGText(@"Скачать DMG с GitHub? Откройте образ и перенесите RawGo в «Программы».");
+ [alert addButtonWithTitle:RGText(@"Скачать")];[alert addButtonWithTitle:RGText(@"Позже")];
+ NSURL *url=rgDownload(availableRawGo);
+ if([alert runModal]==NSAlertFirstButtonReturn&&![NSWorkspace.sharedWorkspace openURL:url])notice(RGText(@"Не удалось открыть ссылку GitHub."));
+}
+-(void)beginRawGoCheck:(BOOL)manual{
+ if(editing)return;
+ NSUserDefaults *d=NSUserDefaults.standardUserDefaults;
+ if(!manual&&!rgCheckDue(d,NSDate.timeIntervalSinceReferenceDate))return;
+ manualRawGo|=manual;
+ if(checkingRawGo)return;
+ checkingRawGo=YES;[self refreshUpdateMenu];
+ rgCheckRelease(^(NSString *version){
+  BOOL show=manualRawGo;
+  manualRawGo=checkingRawGo=NO;[self refreshUpdateMenu];
+  if(!show&&[d boolForKey:@"DisableRawGoUpdates"])return;
+  [d setDouble:NSDate.timeIntervalSinceReferenceDate+(version?86400:3600) forKey:@"RawGoNextCheck"];
+  if(version){
+   [d setObject:version forKey:@"RawGoLatestStable"];[self setRelease:version];
+  }
+  if(!show||editing)return;
+  if(!version)notice(RGText(@"Не удалось проверить обновления RawGo. Попробуйте позже."));
+  else if(availableRawGo)[self offerRelease];
+  else notice([NSString stringWithFormat:RGText(@"Установлена актуальная версия RawGo %@."),[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"]]);
+ });
+}
+-(void)checkRawGoNow:(id)sender{[self beginRawGoCheck:YES];}
+-(void)toggleRawGoUpdates:(id)sender{
+ NSUserDefaults *d=NSUserDefaults.standardUserDefaults;
+ [d setBool:![d boolForKey:@"DisableRawGoUpdates"] forKey:@"DisableRawGoUpdates"];
+ [self refreshUpdateMenu];[self beginRawGoCheck:NO];
+}
 -(void)refreshBackground:(NSNotification*)note{
  [Gallery styleBackground:glass overlay:wash];
 }
@@ -154,9 +212,14 @@ static BOOL directory(NSURL *u){
  ready=YES;[self update];
  if(!finderFiles.count){browsing=YES;[[self gallery] start];}
  [self scheduleFinderOpen];[self checkVersion];
+ if(rawGoMenu){
+  [self setRelease:[NSUserDefaults.standardUserDefaults stringForKey:@"RawGoLatestStable"]];
+  [self beginRawGoCheck:NO];
+ }
  [NSTimer scheduledTimerWithTimeInterval:2 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
 }
 -(void)languageChanged:(NSNotification*)note{
+ [self refreshUpdateMenu];
  dropHeading.stringValue=RGText(@"Перетащите снимки или папку");
  folderGlyph.accessibilityLabel=RGText(@"Снимки");
  folderButton.title=RGText(@"Открыть папку…");choose.title=RGText(@"Выбрать файлы…");clear.title=RGText(@"Сбросить");
@@ -227,6 +290,7 @@ static BOOL directory(NSURL *u){
  }
 }
 -(void)tick:(NSTimer*)timer{
+ if(rawGoMenu&&!checkingRawGo)[self beginRawGoCheck:NO];
  NSString *v=installed(pluginPath);
  if(v && !waiting && NSDate.timeIntervalSinceReferenceDate>=nextCheck)[self checkVersion];
  if(waiting && v && ![previous isEqual:v] && validAdobe()){
@@ -267,6 +331,8 @@ static BOOL directory(NSURL *u){
 -(Gallery*)gallery{
  if(!browser){
   browser=[Gallery new];browser.cameraVersion=installed(pluginPath);
+  browser.checkRawGo=^{if(availableRawGo)[self offerRelease];else [self checkRawGoNow:nil];};
+  if(availableRawGo)browser.availableVersion=availableRawGo;
   browser.editFolder=^(NSURL *dir){[self route:@[dir] editor:YES];};
   browser.sendFiles=^(NSArray *files){[self acceptFiles:files];};
   browser.compactMode=^{
@@ -475,6 +541,7 @@ int main(int argc,char**argv){@autoreleasepool{
   _exit(invoke(@[url],nil,true)?1:0);
  }
  NSArray<NSString*>*args=NSProcessInfo.processInfo.arguments;
+ rgInitialSettings(NSUserDefaults.standardUserDefaults,NSBundle.mainBundle.bundleIdentifier);
  [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
  NSMenu *bar=[NSMenu new];NSMenuItem *item=[NSMenuItem new];[bar addItem:item];item.submenu=[NSMenu new];
  [item.submenu addItemWithTitle:RGText(@"Завершить RawGo") action:@selector(terminate:) keyEquivalent:@"q"];NSApp.mainMenu=bar;
@@ -486,6 +553,7 @@ int main(int argc,char**argv){@autoreleasepool{
   [item.submenu insertItemWithTitle:RGText(@"Закрыть окно") action:@selector(performClose:) keyEquivalent:@"w" atIndex:4];
   [item.submenu insertItemWithTitle:RGText(@"На весь экран") action:@selector(toggleFullScreen:) keyEquivalent:@"f" atIndex:5].keyEquivalentModifierMask=NSEventModifierFlagControl|NSEventModifierFlagCommand;
   for(NSUInteger i=0;i<item.submenu.numberOfItems;i++)[item.submenu itemAtIndex:i].representedObject=@(i);
+  [app installUpdateMenu:item.submenu];
   NSMutableArray *urls=[NSMutableArray array];for(int i=1;i<argc;i++)if(argv[i][0]=='/')[urls addObject:[NSURL fileURLWithPath:args[i]]];
   if(urls.count)[app application:NSApp openURLs:urls];
  [NSApp run];return 0;

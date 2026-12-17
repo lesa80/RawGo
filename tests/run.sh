@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 ./build.sh
 sh tests/languages.sh
 . ./packaging/sdk.sh
-for file in VersionTests.mm tests/FinderTests.mm tests/SessionTests.mm; do
+for file in VersionTests.mm tests/UpdateTests.mm tests/FinderTests.mm tests/SessionTests.mm; do
  bin=work/$(basename "$file" .mm)
  clang++ -std=c++17 -DVERIFY_SDK -I"$sdk/photoshop" -I"$sdk/pica_sp" -Wno-deprecated-declarations -framework Cocoa -framework Security -framework UniformTypeIdentifiers -framework ImageIO -framework QuartzCore "$file" work/Gallery.o -o "$bin"
  if [ "$file" != tests/SessionTests.mm ] || [ -d "/Library/Application Support/Adobe/Plug-Ins/CC/File Formats/Camera Raw.plugin" ]; then "$bin"; fi

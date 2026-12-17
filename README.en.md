@@ -4,9 +4,11 @@
 
 [Русский](README.md) · **English** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Српски](README.sr.md) · [简体中文](README.zh-Hans.md)
 
-A native macOS photo browser. Browse folders without a plug-in, compare versions of a shot and send your selection to Adobe Camera Raw in one batch.
+**RawGo is a fast, lightweight photo viewer for macOS.**
 
-**[Download RawGo 2.6.23 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [Release notes](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+Browse photos in a grid, in rows, in a horizontal filmstrip or one at a time. Pick your best shots and edit them in the Adobe Camera Raw plug-in without installing Adobe Photoshop.
+
+**[Download RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [Release notes](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -83,6 +85,8 @@ sh tests/preview.sh /path/to/sample.dng
 ## Local data
 
 Folder paths, favorites and preferences stay on your Mac. Edited JPEG previews are cached in `~/Library/Caches/local.lesa.RawGo/ACR`. Above 1 GiB, older files are removed until about 900 MiB remain. Clear the cache in Settings. RawGo requests HTTP headers from Adobe to check the plug-in version.
+
+RawGo checks GitHub Releases daily. Use the RawGo menu to disable automatic checks or check manually. The DMG downloads only when you request it.
 
 ## Project structure
 

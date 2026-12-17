@@ -4,9 +4,11 @@
 
 **Русский** · [English](README.en.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Српски](README.sr.md) · [简体中文](README.zh-Hans.md)
 
-RawGo — просмотрщик фотографий для macOS. Откройте папку, отберите кадры и отправьте их вместе в Adobe Camera Raw. Галерея работает без установленного плагина.
+**RawGo — лёгкий и быстрый просмотрщик фотографий для macOS.**
 
-**[Скачать RawGo 2.6.23 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [О релизе](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+Просматривайте снимки сеткой, рядами, горизонтальной лентой или по одному. Отбирайте лучшие кадры и обрабатывайте их в оригинальном плагине Adobe Camera Raw без установки Adobe Photoshop.
+
+**[Скачать RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [О релизе](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -97,6 +99,8 @@ sh tests/preview.sh /path/to/sample.dng
 ## Локальные данные
 
 Пути папок, отметки и настройки сохраняются в пользовательских настройках macOS. Обработанные JPEG хранятся в `~/Library/Caches/local.lesa.RawGo/ACR`. Размер отслеживается по новым файлам и сверяется с каталогом каждые 128 записей. При превышении 1 ГиБ RawGo удаляет старые превью примерно до 900 МиБ. Очистка кэша доступна в настройках. Для проверки версии плагина RawGo запрашивает заголовки HTTP у Adobe.
+
+RawGo раз в сутки проверяет обновления на GitHub Releases. В меню RawGo можно отключить автоматическую проверку или запустить её вручную. DMG скачивается только по вашему запросу.
 
 ## Структура проекта
 

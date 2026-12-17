@@ -226,3 +226,11 @@
 "RAW, если доступен" = "RAW, falls verfügbar";
 "Очистка…" = "Leeren…";
 "Ошибка очистки" = "Leeren fehlgeschlagen";
+"Автоматически проверять обновления RawGo" = "Automatisch nach RawGo-Updates suchen";
+"Проверка обновлений…" = "Suche nach Updates…";
+"Проверить обновления…" = "Nach Updates suchen…";
+"Доступна RawGo %@" = "RawGo %@ ist verfügbar";
+"Скачать DMG с GitHub? Откройте образ и перенесите RawGo в «Программы»." = "DMG von GitHub laden? Öffne das Image und ziehe RawGo in den Ordner „Programme“.";
+"Не удалось открыть ссылку GitHub." = "Der GitHub-Link konnte nicht geöffnet werden.";
+"Не удалось проверить обновления RawGo. Попробуйте позже." = "Die Suche nach RawGo-Updates ist fehlgeschlagen. Versuche es später erneut.";
+"Установлена актуальная версия RawGo %@." = "RawGo %@ ist aktuell.";

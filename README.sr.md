@@ -4,9 +4,11 @@
 
 [Русский](README.md) · [English](README.en.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · **Српски** · [简体中文](README.zh-Hans.md)
 
-Прегледач фотографија за macOS. Прегледајте фасцикле без додатка, упоредите верзије снимка и отворите све изабране фотографије одједном у програму Adobe Camera Raw.
+**RawGo је лаган и брз прегледач фотографија за macOS.**
 
-**[Преузми RawGo 2.6.23 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [О издању](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+Прегледајте фотографије у мрежи, у редовима, на водоравној траци или једну по једну. Изаберите најбоље снимке и обрадите их у додатку Adobe Camera Raw без инсталирања програма Adobe Photoshop.
+
+**[Преузми RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [О издању](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -83,6 +85,8 @@ sh tests/preview.sh /path/to/sample.dng
 ## Локални подаци
 
 Путање фасцикли, ознаке и подешавања остају на Mac-у. JPEG прегледи су у фасцикли `~/Library/Caches/local.lesa.RawGo/ACR`. Када кеш пређе 1 GiB, старије датотеке се бришу док не остане око 900 MiB. Кеш можете да испразните у подешавањима. RawGo тражи HTTP заглавља од компаније Adobe ради провере верзије додатка.
+
+RawGo једном дневно проверава ажурирања на GitHub Releases. У менију RawGo можете искључити аутоматску проверу или ручно проверити ажурирања. DMG се преузима само на ваш захтев.
 
 ## Структура пројекта
 

@@ -10,6 +10,12 @@
 -(void)launchSelection{self.received=selection;[selection removeAllObjects];}
 -(void)verify:(NSURL*)dir{
  [self applicationDidFinishLaunching:[NSNotification notificationWithName:NSApplicationDidFinishLaunchingNotification object:NSApp]];
+ [self setRelease:@"2.6.23"];
+ assert(!browser.availableVersion&&[[browser valueForKey:@"releaseBadge"] isHidden]);
+ [self setRelease:@"2.7.0"];
+ assert([browser.availableVersion isEqual:@"2.7.0"]&&![[browser valueForKey:@"releaseBadge"] isHidden]);
+ [self setRelease:@"2.6.24"];
+ assert(!browser.availableVersion&&[[browser valueForKey:@"releaseBadge"] isHidden]);
  [[browser valueForKey:@"compactButton"] performClick:nil];
  assert(compactMode&&!browsing&&win.visible&&!browser.window.visible&&!returnButton.hidden&&history.hidden);
  NSVisualEffectView *galleryGlass=[browser valueForKey:@"material"];

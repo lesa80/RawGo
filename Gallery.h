@@ -3,6 +3,8 @@
 +(void)styleBackground:(NSVisualEffectView*)blur overlay:(NSView*)overlay;
 @property(copy) void (^sendFiles)(NSArray<NSURL*> *);
 @property(copy) void (^compactMode)(void);
+@property(copy) void (^checkRawGo)(void);
+@property(nonatomic,copy) NSString *availableVersion;
 @property(copy) void (^home)(void);
 @property(readonly) NSWindow *window;
 @property(nonatomic,copy) NSString *cameraVersion;

@@ -4,9 +4,11 @@
 
 [Русский](README.md) · [English](README.en.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Српски](README.sr.md) · **简体中文**
 
-原生 macOS 照片浏览器。无需安装插件即可浏览文件夹、比较同一张照片的不同版本，还可以将选中的照片一次性发送到 Adobe Camera Raw。
+**RawGo 是一款轻巧、快速的 macOS 照片查看器。**
 
-**[下载 RawGo 2.6.23 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [版本说明](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+以网格、行排列或水平胶片带浏览照片，也可以逐张查看。挑选满意的作品，直接使用 Adobe Camera Raw 插件进行编辑，无需安装 Adobe Photoshop。
+
+**[下载 RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [版本说明](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -83,6 +85,8 @@ sh tests/preview.sh /path/to/sample.dng
 ## 本地数据
 
 文件夹路径、收藏标记和设置保存在本机。JPEG 预览缓存在 `~/Library/Caches/local.lesa.RawGo/ACR`。缓存超过 1 GiB 时会删除较旧的文件，直至剩余约 900 MiB。可在设置中清空缓存。RawGo 通过向 Adobe 请求 HTTP 响应头来检查插件版本。
+
+RawGo 每天在 GitHub Releases 上检查一次更新。你可以在 RawGo 菜单中关闭自动检查或手动检查更新。只有在你选择下载时，才会下载 DMG。
 
 ## 项目结构
 

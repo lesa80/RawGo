@@ -4,9 +4,11 @@
 
 [Русский](README.md) · [English](README.en.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Español** · [Italiano](README.it.md) · [Српски](README.sr.md) · [简体中文](README.zh-Hans.md)
 
-Visor de fotos nativo para macOS. Explora carpetas sin instalar complementos, compara versiones de una foto y abre toda la selección en Adobe Camera Raw.
+**RawGo es un visor de fotos ligero y rápido para macOS.**
 
-**[Descargar RawGo 2.6.23 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [Notas de la versión](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+Explora tus fotos en cuadrícula, en filas, en una tira horizontal o de una en una. Elige tus mejores tomas y edítalas con el complemento Adobe Camera Raw sin instalar Adobe Photoshop.
+
+**[Descargar RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [Notas de la versión](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -83,6 +85,8 @@ sh tests/preview.sh /path/to/sample.dng
 ## Datos locales
 
 Las rutas de las carpetas, los favoritos y los ajustes se guardan en el Mac. Las vistas previas JPEG se almacenan en `~/Library/Caches/local.lesa.RawGo/ACR`. Al superar 1 GiB, se eliminan los archivos más antiguos hasta quedar unos 900 MiB. Puedes vaciar la caché en Ajustes. RawGo solicita cabeceras HTTP a Adobe para comprobar la versión del complemento.
+
+RawGo busca actualizaciones a diario en GitHub Releases. En el menú RawGo puedes desactivar la comprobación automática o buscar actualizaciones manualmente. El DMG solo se descarga cuando lo solicitas.
 
 ## Estructura del proyecto
 

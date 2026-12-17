@@ -672,7 +672,7 @@ static NSString *megabytes(unsigned long long bytes){
  RGPreferencesPanel *settingsPanel;
  id settingsClicks,otherClicks;
  RGGalleryBar *top;NSVisualEffectView *bottom;NSView *afterNav,*afterZoom;RGDivider *divider;CGFloat railWidth;NSButton *addFirst;
- RGSurface *surface;NSView *brand;NSVisualEffectView *material;NSView *tint;NSButton *preferences,*compactButton;NSTextField *folderHeading;NSTextField *nameLabel,*versionLabel,*cameraLabel;NSButton *smaller,*larger,*railAdd;NSTextField *tally;
+ RGSurface *surface;NSView *brand;NSButton *releaseBadge;__weak NSButton *updateButton;NSVisualEffectView *material;NSView *tint;NSButton *preferences,*compactButton;NSTextField *folderHeading;NSTextField *nameLabel,*versionLabel,*cameraLabel;NSButton *smaller,*larger,*railAdd;NSTextField *tally;
  NSButton *side,*layout,*pick,*more,*edit,*clear,*fav,*swap,*zoomButton,*back,*info,*prev,*next;
  NSSlider *slider;
  NSTextField *caption,*count,*empty;RGInspector *details;
@@ -831,6 +831,8 @@ static NSString *megabytes(unsigned long long bytes){
  NSString *version=[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
  versionLabel=text(brand,version.length?[@"v" stringByAppendingString:version]:@"",13);
  versionLabel.textColor=NSColor.secondaryLabelColor;
+ releaseBadge=btn(brand,@"",self,@selector(checkRawGoUpdate:));
+ releaseBadge.hidden=YES;releaseBadge.contentTintColor=mint();
  cameraLabel=text(brand,@"",13);
  [self setCameraVersion:nil];
  rail=[NSScrollView new];rail.drawsBackground=NO;rail.automaticallyAdjustsContentInsets=NO;rail.hasVerticalScroller=YES;rail.autohidesScrollers=YES;
@@ -1417,6 +1419,8 @@ static NSString *zoomKey(int layout){
   CGFloat nameWidth=ceil([nameLabel.stringValue sizeWithAttributes:@{NSFontAttributeName:nameLabel.font}].width)+5;
   nameLabel.frame=R(tx,28,nameWidth,29);
   versionLabel.frame=R(tx+nameWidth+4,29,left-tx-nameWidth-8,20);
+  releaseBadge.frame=R(left-37,26,30,30);
+  if(!releaseBadge.hidden)versionLabel.frame=R(tx+nameWidth+4,29,MAX(0,left-tx-nameWidth-43),20);
   cameraLabel.frame=R(tx,6,left-tx-5,20);
   folderHeading.frame=R(25,h-161,left-80,21);
   railAdd.frame=R(left-52,h-168,36,36);
@@ -2143,6 +2147,19 @@ static NSString *zoomKey(int layout){
   if([field isKindOfClass:NSControl.class])[(NSControl*)field setEnabled:grouped];
  }
 }
+-(void)checkRawGoUpdate:(id)sender{
+ if(self.checkRawGo)self.checkRawGo();
+}
+-(void)refreshUpdateButton{
+ NSString *title=_availableVersion.length?[NSString stringWithFormat:RGText(@"Скачать версию %@"),_availableVersion]:RGText(@"Проверить обновления…");
+ updateButton.title=title;
+ updateButton.contentTintColor=_availableVersion.length?(dark(updateButton)?mint():ink(0x157dad)):nil;
+ symbol(releaseBadge,@"arrow.down.circle.fill",title);
+ releaseBadge.hidden=!_availableVersion.length;
+}
+-(void)setAvailableVersion:(NSString*)value{
+ _availableVersion=[value copy];[self refreshUpdateButton];[self arrange];
+}
 -(void)buildSettings:(NSPanel*)sheet{
  sheet.appearance=_window.appearance;sheet.opaque=NO;sheet.backgroundColor=NSColor.clearColor;
  NSView *v=[[NSView alloc]initWithFrame:sheet.contentView.bounds];sheet.contentView=v;
@@ -2206,8 +2223,12 @@ static NSString *zoomKey(int layout){
  }
  [self syncPairControls:v];
  NSButton *purge=btn(v,RGText(@"Очистить кэш превью"),self,@selector(purge:));
+ updateButton=btn(v,@"",self,@selector(checkRawGoUpdate:));
+ updateButton.font=[NSFont systemFontOfSize:13 weight:NSFontWeightMedium];
+ updateButton.frame=R(292,15,260,34);
+ [self refreshUpdateButton];
  purge.font=[NSFont systemFontOfSize:13 weight:NSFontWeightMedium];
- purge.frame=R(24,15,MAX(185,ceil([purge.title sizeWithAttributes:@{NSFontAttributeName:purge.font}].width)+38),34);
+ purge.frame=R(24,15,260,34);
 }
 -(void)settingChanged:(NSControl*)sender{
  NSString *key=sender.identifier;
