@@ -8,7 +8,7 @@
 
 Прегледајте фотографије у мрежи, у редовима, на водоравној траци или једну по једну. Изаберите најбоље снимке и обрадите их у додатку Adobe Camera Raw без инсталирања програма Adobe Photoshop.
 
-**[Преузми RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [О издању](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
+**[Преузми RawGo (DMG)](https://github.com/lesa80/RawGo/releases/latest/download/RawGo.dmg)** · [О издању](https://github.com/lesa80/RawGo/releases/latest)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -98,3 +98,7 @@ RawGo једном дневно проверава ажурирања на GitHu
 | `EmbeddedPreview.h`, `RawPreview.h` | Прегледи и кеш |
 | `Localization/`, `Localization.h` | Преводи |
 | `tests/`, `packaging/` | Тестови и израда DMG пакета |
+
+## Лиценца
+
+RawGo се дистрибуира под [MIT лиценцом](LICENSE).

@@ -8,7 +8,7 @@
 
 Betrachte deine Fotos im Raster, in Reihen, als horizontalen Filmstreifen oder einzeln. Wähle die besten Aufnahmen aus und bearbeite sie im Plug-in Adobe Camera Raw, ohne Adobe Photoshop zu installieren.
 
-**[RawGo 2.6.24 herunterladen (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [Versionshinweise](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
+**[RawGo herunterladen (DMG)](https://github.com/lesa80/RawGo/releases/latest/download/RawGo.dmg)** · [Versionshinweise](https://github.com/lesa80/RawGo/releases/latest)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -98,3 +98,7 @@ RawGo sucht täglich auf GitHub Releases nach Updates. Im RawGo-Menü kannst du 
 | `EmbeddedPreview.h`, `RawPreview.h` | Vorschauen und Cache |
 | `Localization/`, `Localization.h` | Übersetzungen |
 | `tests/`, `packaging/` | Tests und DMG-Erstellung |
+
+## Lizenz
+
+RawGo wird unter der [MIT-Lizenz](LICENSE) veröffentlicht.

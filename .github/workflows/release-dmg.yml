@@ -1,0 +1,44 @@
+name: Publish permanent DMG link
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Copy the versioned installer without replacing existing assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          source_name="RawGo-${TAG#v}.dmg"
+          gh release download "$TAG" --pattern "$source_name"
+          test -s "$source_name"
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fx 'RawGo.dmg'; then
+            gh release download "$TAG" --pattern RawGo.dmg
+            cmp "$source_name" RawGo.dmg
+          else
+            cp "$source_name" RawGo.dmg
+          fi
+          shasum -a 256 RawGo.dmg > RawGo.dmg.sha256
+          for file in RawGo.dmg RawGo.dmg.sha256; do
+            if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fx "$file"; then
+              gh release upload "$TAG" "$file"
+            fi
+          done

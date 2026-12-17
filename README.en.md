@@ -8,7 +8,7 @@
 
 Browse photos in a grid, in rows, in a horizontal filmstrip or one at a time. Pick your best shots and edit them in the Adobe Camera Raw plug-in without installing Adobe Photoshop.
 
-**[Download RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [Release notes](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
+**[Download RawGo (DMG)](https://github.com/lesa80/RawGo/releases/latest/download/RawGo.dmg)** · [Release notes](https://github.com/lesa80/RawGo/releases/latest)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -98,3 +98,7 @@ RawGo checks GitHub Releases daily. Use the RawGo menu to disable automatic chec
 | `EmbeddedPreview.h`, `RawPreview.h` | Previews and cache |
 | `Localization/`, `Localization.h` | Translations |
 | `tests/`, `packaging/` | Tests and DMG packaging |
+
+## License
+
+RawGo is distributed under the [MIT License](LICENSE).

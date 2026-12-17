@@ -8,7 +8,7 @@
 
 Sfoglia le foto in una griglia, per righe, in una pellicola orizzontale o una alla volta. Scegli gli scatti migliori e modificali con il plug-in Adobe Camera Raw senza installare Adobe Photoshop.
 
-**[Scarica RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [Note di rilascio](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
+**[Scarica RawGo (DMG)](https://github.com/lesa80/RawGo/releases/latest/download/RawGo.dmg)** · [Note di rilascio](https://github.com/lesa80/RawGo/releases/latest)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -98,3 +98,7 @@ RawGo cerca ogni giorno aggiornamenti su GitHub Releases. Nel menu RawGo puoi di
 | `EmbeddedPreview.h`, `RawPreview.h` | Anteprime e cache |
 | `Localization/`, `Localization.h` | Traduzioni |
 | `tests/`, `packaging/` | Test e creazione del DMG |
+
+## Licenza
+
+RawGo è distribuito con [licenza MIT](LICENSE).

@@ -8,7 +8,7 @@
 
 以网格、行排列或水平胶片带浏览照片，也可以逐张查看。挑选满意的作品，直接使用 Adobe Camera Raw 插件进行编辑，无需安装 Adobe Photoshop。
 
-**[下载 RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [版本说明](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
+**[下载 RawGo (DMG)](https://github.com/lesa80/RawGo/releases/latest/download/RawGo.dmg)** · [版本说明](https://github.com/lesa80/RawGo/releases/latest)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -98,3 +98,7 @@ RawGo 每天在 GitHub Releases 上检查一次更新。你可以在 RawGo 菜�
 | `EmbeddedPreview.h`, `RawPreview.h` | 预览和缓存 |
 | `Localization/`, `Localization.h` | 翻译 |
 | `tests/`, `packaging/` | 测试和 DMG 打包 |
+
+## 许可证
+
+RawGo 采用 [MIT 许可证](LICENSE)发布。

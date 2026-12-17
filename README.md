@@ -8,7 +8,7 @@
 
 Просматривайте снимки сеткой, рядами, горизонтальной лентой или по одному. Отбирайте лучшие кадры и обрабатывайте их в оригинальном плагине Adobe Camera Raw без установки Adobe Photoshop.
 
-**[Скачать RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [О релизе](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
+**[Скачать RawGo (DMG)](https://github.com/lesa80/RawGo/releases/latest/download/RawGo.dmg)** · [О релизе](https://github.com/lesa80/RawGo/releases/latest)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -112,3 +112,7 @@ RawGo раз в сутки проверяет обновления на GitHub R
 | `EmbeddedPreview.h`, `RawPreview.h` | Быстрое превью, фоновая обработка и кэш |
 | `Localization/`, `Localization.h` | Переводы и выбор языка |
 | `tests/`, `packaging/` | Проверки, измерения и упаковка DMG |
+
+## Лицензия
+
+RawGo распространяется по лицензии [MIT](LICENSE).

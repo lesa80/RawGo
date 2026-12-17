@@ -8,7 +8,7 @@
 
 Parcourez vos photos en grille, en rangées, en pellicule horizontale ou une par une. Sélectionnez vos meilleurs clichés et retouchez-les dans le module externe Adobe Camera Raw sans installer Adobe Photoshop.
 
-**[Télécharger RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [Notes de version](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
+**[Télécharger RawGo (DMG)](https://github.com/lesa80/RawGo/releases/latest/download/RawGo.dmg)** · [Notes de version](https://github.com/lesa80/RawGo/releases/latest)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -98,3 +98,7 @@ RawGo recherche chaque jour les mises à jour sur GitHub Releases. Le menu RawGo
 | `EmbeddedPreview.h`, `RawPreview.h` | Aperçus et cache |
 | `Localization/`, `Localization.h` | Traductions |
 | `tests/`, `packaging/` | Tests et création du DMG |
+
+## Licence
+
+RawGo est distribué sous [licence MIT](LICENSE).

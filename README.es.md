@@ -8,7 +8,7 @@
 
 Explora tus fotos en cuadrícula, en filas, en una tira horizontal o de una en una. Elige tus mejores tomas y edítalas con el complemento Adobe Camera Raw sin instalar Adobe Photoshop.
 
-**[Descargar RawGo 2.6.24 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.24/RawGo-2.6.24.dmg)** · [Notas de la versión](https://github.com/lesa80/RawGo/releases/tag/v2.6.24)
+**[Descargar RawGo (DMG)](https://github.com/lesa80/RawGo/releases/latest/download/RawGo.dmg)** · [Notas de la versión](https://github.com/lesa80/RawGo/releases/latest)
 
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
@@ -98,3 +98,7 @@ RawGo busca actualizaciones a diario en GitHub Releases. En el menú RawGo puede
 | `EmbeddedPreview.h`, `RawPreview.h` | Vistas previas y caché |
 | `Localization/`, `Localization.h` | Traducciones |
 | `tests/`, `packaging/` | Pruebas y creación del DMG |
+
+## Licencia
+
+RawGo se distribuye bajo la [licencia MIT](LICENSE).
