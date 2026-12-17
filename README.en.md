@@ -6,6 +6,8 @@
 
 A native macOS photo browser. Browse folders without a plug-in, compare versions of a shot and send your selection to Adobe Camera Raw in one batch.
 
+**[Download RawGo 2.6.23 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [Release notes](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
 ![Gallery](docs/screenshots/gallery.jpg)

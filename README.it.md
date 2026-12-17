@@ -6,6 +6,8 @@
 
 Un visualizzatore di foto nativo per macOS. Sfoglia le cartelle senza plug-in, confronta le versioni di una foto e apri tutta la selezione in Adobe Camera Raw.
 
+**[Scarica RawGo 2.6.23 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [Note di rilascio](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
 ![Galleria](docs/screenshots/gallery.jpg)

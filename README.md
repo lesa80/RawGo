@@ -6,6 +6,8 @@
 
 RawGo — просмотрщик фотографий для macOS. Откройте папку, отберите кадры и отправьте их вместе в Adobe Camera Raw. Галерея работает без установленного плагина.
 
+**[Скачать RawGo 2.6.23 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [О релизе](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
 ![Галерея RawGo с девятью фотографиями Алтая и Байкала](docs/screenshots/gallery.jpg)

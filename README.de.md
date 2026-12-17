@@ -6,6 +6,8 @@
 
 Ein nativer Fotobetrachter für macOS. Durchsuche Ordner ohne Plug-in, vergleiche Aufnahmeversionen und öffne die Auswahl gemeinsam in Adobe Camera Raw.
 
+**[RawGo 2.6.23 herunterladen (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [Versionshinweise](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
 ![Galerie](docs/screenshots/gallery.jpg)

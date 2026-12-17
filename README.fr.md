@@ -6,6 +6,8 @@
 
 Une visionneuse photo native pour macOS. Parcourez vos dossiers sans module externe, comparez les versions d’une photo et ouvrez votre sélection en une fois dans Adobe Camera Raw.
 
+**[Télécharger RawGo 2.6.23 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [Notes de version](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
 ![Galerie](docs/screenshots/gallery.jpg)

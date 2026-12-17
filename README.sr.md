@@ -6,6 +6,8 @@
 
 Прегледач фотографија за macOS. Прегледајте фасцикле без додатка, упоредите верзије снимка и отворите све изабране фотографије одједном у програму Adobe Camera Raw.
 
+**[Преузми RawGo 2.6.23 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [О издању](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
 ![Галерија](docs/screenshots/gallery.jpg)

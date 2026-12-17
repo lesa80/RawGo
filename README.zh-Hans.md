@@ -6,6 +6,8 @@
 
 原生 macOS 照片浏览器。无需安装插件即可浏览文件夹、比较同一张照片的不同版本，还可以将选中的照片一次性发送到 Adobe Camera Raw。
 
+**[下载 RawGo 2.6.23 (DMG)](https://github.com/lesa80/RawGo/releases/download/v2.6.23/RawGo-2.6.23.dmg)** · [版本说明](https://github.com/lesa80/RawGo/releases/tag/v2.6.23)
+
 **macOS 13+ · Apple silicon · Objective-C / Objective-C++ · AppKit**
 
 ![图库](docs/screenshots/gallery.jpg)
