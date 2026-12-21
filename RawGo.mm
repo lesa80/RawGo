@@ -37,7 +37,6 @@ static NSColor *compactColor(int c){
  return [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *appearance){
   if([[appearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua,NSAppearanceNameDarkAqua]] isEqual:NSAppearanceNameDarkAqua])return rgb(c);
   switch(c){
-   case 0x78e1d3:case 0x61dccc:case 0x69eddb:return rgb(0x12685f);
    case 0xffb669:return rgb(0x904900);
    case 0xabb8ce:case 0xb5c0d0:return rgb(0x394d61);
    default:return rgb(0x172531);
@@ -55,13 +54,13 @@ static NSTextField *label(NSView *parent,NSString *str,NSRect rect,CGFloat size,
  BOOL primary=self.controlSize==NSControlSizeLarge;
  NSBezierPath *shape=[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds,1,1) xRadius:21 yRadius:21];
  if(primary){
-  [rgb(0x78e1d3) setFill];[shape fill];
+  [NSColor.controlAccentColor setFill];[shape fill];
  }else{
   [[NSColor colorWithWhite:1 alpha:.105]setFill];[shape fill];
   [[NSColor colorWithWhite:1 alpha:.19]setStroke];[shape stroke];
  }
  if(self.highlighted || !self.enabled){[[NSColor colorWithWhite:0 alpha:0.22]setFill];[shape fill];}
- NSDictionary *attrs=@{NSFontAttributeName:[NSFont systemFontOfSize:primary?15:14 weight:NSFontWeightSemibold],NSForegroundColorAttributeName:primary?rgb(0x0b2032):compactColor(0xd6e1ef)};
+ NSDictionary *attrs=@{NSFontAttributeName:[NSFont systemFontOfSize:primary?15:14 weight:NSFontWeightSemibold],NSForegroundColorAttributeName:primary?RGAccentText():compactColor(0xd6e1ef)};
  NSSize size=[self.title sizeWithAttributes:attrs];
  [self.title drawAtPoint:NSMakePoint(round((self.bounds.size.width-size.width)/2),round((self.bounds.size.height-size.height)/2)) withAttributes:attrs];
 }
@@ -80,7 +79,7 @@ static BOOL directory(NSURL *u){
 @implementation DropView
 -(void)drawRect:(NSRect)dirty{
  NSBezierPath *p=[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds,2,2) xRadius:22 yRadius:22];
- NSColor *tone=_highlight?compactColor(0x69eddb):NSColor.labelColor;
+ NSColor *tone=_highlight?NSColor.controlAccentColor:NSColor.labelColor;
  NSGradient *g=[[NSGradient alloc]initWithStartingColor:[tone colorWithAlphaComponent:_highlight?.2:.09] endingColor:[tone colorWithAlphaComponent:_highlight?.09:.025]];
  [g drawInBezierPath:p angle:-40];[g release];
  CGFloat pattern[]={6,5};[p setLineDash:pattern count:2 phase:0];p.lineWidth=1.5;
@@ -99,6 +98,7 @@ static BOOL directory(NSURL *u){
 }
 @end
 @interface Launcher:NSObject<NSApplicationDelegate,NSWindowDelegate>{
+ NSTimeInterval activatedAt;
  NSMenuItem *rawGoMenu,*autoMenu;BOOL checkingRawGo,manualRawGo;NSString *availableRawGo;
  Gallery *browser; NSView *history;NSButton *recent; BOOL browsing,preparing,compactMode;NSButton *returnButton;
  NSVisualEffectView *glass;NSView *wash;NSWindow *win;NSTextField *status,*line,*hint,*dropHeading;NSButton *folderButton;NSImageView *folderGlyph;NSButton *download,*choose,*clear;
@@ -163,6 +163,7 @@ static BOOL directory(NSURL *u){
  [self refreshUpdateMenu];[self beginRawGoCheck:NO];
 }
 -(void)refreshBackground:(NSNotification*)note{
+ if(browser)win.appearance=browser.window.appearance;
  [Gallery styleBackground:glass overlay:wash];
 }
 -(instancetype)init{if((self=[super init])){selection=[NSMutableArray new];finderFiles=[NSMutableOrderedSet new];}return self;}
@@ -177,6 +178,7 @@ static BOOL directory(NSURL *u){
  [self refreshBackground:nil];
  [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(refreshBackground:) name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
  [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refreshBackground:) name:NSSystemColorsDidChangeNotification object:nil];
+ [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refreshBackground:) name:@"RawGoGlassChanged" object:nil];
  NSImageView *logo=[NSImageView imageViewWithImage:[[NSImage alloc]initWithContentsOfFile:[NSBundle.mainBundle pathForResource:@"RawGo" ofType:@"icns"]]];logo.frame=NSMakeRect(22,329,54,54);[v addSubview:logo];
  NSTextField *title=label(v,@"RawGo",NSMakeRect(84,345,180,31),24,NSFontWeightBold,0xf6f7fb);
  NSString *version=[NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"];
@@ -184,7 +186,7 @@ static BOOL directory(NSURL *u){
   CGFloat x=NSMinX(title.frame)+ceil(title.intrinsicContentSize.width)+6;
   label(v,[@"v" stringByAppendingString:version],NSMakeRect(x,349,340-x,18),13,NSFontWeightMedium,0xabb8ce);
  }
- status=label(v,@"",NSMakeRect(85,328,270,18),13,NSFontWeightMedium,0x61dccc);
+ status=label(v,@"",NSMakeRect(85,328,270,18),13,NSFontWeightMedium,0xabb8ce);status.textColor=NSColor.controlAccentColor;
  download=button(v,RGText(@"Скачать Camera Raw"),NSMakeRect(351,337,184,32),self,@selector(fetch:));
  DropView *drop=[[DropView alloc]initWithFrame:NSMakeRect(23,70,512,239)];[v addSubview:drop];
  [drop registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
@@ -193,7 +195,7 @@ static BOOL directory(NSURL *u){
  returnButton.frame=NSMakeRect(455,184,40,38);returnButton.bezelStyle=NSBezelStyleCircular;
  returnButton.keyEquivalent=@"\e";returnButton.hidden=YES;[drop addSubview:returnButton];
  auto glyph=folderGlyph=[NSImageView imageViewWithImage:[[NSImage imageWithSystemSymbolName:@"folder" accessibilityDescription:RGText(@"Снимки")] imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:27 weight:NSFontWeightRegular]]];
- glyph.contentTintColor=compactColor(0x78e1d3);glyph.frame=NSMakeRect(218,155,76,54);[drop addSubview:glyph];
+ glyph.contentTintColor=NSColor.controlAccentColor;glyph.frame=NSMakeRect(218,155,76,54);[drop addSubview:glyph];
  dropHeading=label(drop,RGText(@"Перетащите снимки или папку"),NSMakeRect(12,112,488,32),23,NSFontWeightSemibold,0xf4f7ff);dropHeading.alignment=NSTextAlignmentCenter;
  hint=label(drop,RGText(@"Снимки откроются в Camera Raw, папка — в RawGo"),NSMakeRect(10,86,492,21),14,NSFontWeightMedium,0xabb8ce);hint.alignment=NSTextAlignmentCenter;
  choose=button(drop,RGText(@"Выбрать файлы…"),NSMakeRect(54,28,193,42),self,@selector(pick:));choose.controlSize=NSControlSizeLarge;choose.frame=NSMakeRect(54,28,193,42);choose.bezelColor=rgb(0x285eac);choose.keyEquivalent=@"\r";
@@ -251,7 +253,7 @@ static BOOL directory(NSURL *u){
  BOOL compactStatus=!waiting&&v&&!shouldOffer(v,latest);
  status.alignment=compactStatus?NSTextAlignmentRight:NSTextAlignmentLeft;
  status.frame=compactStatus?NSMakeRect(263,headerY+12,263,22):NSMakeRect(85,headerY-9,270,19);
- status.textColor=compactColor(v?0x61dccc:0xffb669);
+ status.textColor=v?NSColor.controlAccentColor:compactColor(0xffb669);
  download.hidden=waiting || !shouldOffer(v,latest);
 
  download.title=v && latest?[NSString stringWithFormat:RGText(@"Скачать версию %@"),latest]:RGText(@"Скачать Camera Raw");
@@ -425,7 +427,7 @@ static BOOL directory(NSURL *u){
 }
 -(void)acceptFiles:(NSArray<NSURL*>*)urls{
  if(editing){
-  [self applicationShouldHandleReopen:NSApp hasVisibleWindows:NO];
+  [self showReopenWindow:[self reopenWindow:NSApp]];
   notice(RGText(@"Закройте текущий сеанс Camera Raw, затем откройте новую подборку."));return;
  }
  NSMutableArray *dirs=[NSMutableArray array];
@@ -506,13 +508,36 @@ static BOOL directory(NSURL *u){
   [NSApp activateIgnoringOtherApps:YES];
  });
 }
+-(void)applicationDidBecomeActive:(NSNotification*)note{
+ // AppKit may activate a background app immediately before sending reopen.
+ activatedAt=NSProcessInfo.processInfo.systemUptime;
+}
+-(NSWindow*)reopenWindow:(NSApplication*)app{
+ if(app.modalWindow)return app.modalWindow;
+ if(!editing)return browsing?browser.window:win;
+ if(isCameraEditor(app.keyWindow))return app.keyWindow;
+ for(NSWindow *w in app.windows)if(isCameraEditor(w))return w;
+ return app.keyWindow;
+}
+-(void)showReopenWindow:(NSWindow*)target{
+ if(!target)return;
+ if(NSApp.hidden)[NSApp unhide:nil];
+ if(target.miniaturized)[target deminiaturize:nil];
+ [target makeKeyAndOrderFront:nil];
+}
 -(BOOL)applicationShouldHandleReopen:(NSApplication*)app hasVisibleWindows:(BOOL)visible{
- if(editing){
-  NSWindow *panel=app.modalWindow ?: app.keyWindow;
-  [panel deminiaturize:nil];
-  [panel makeKeyAndOrderFront:nil];
- }else if(browsing)[browser.window makeKeyAndOrderFront:nil];else [win makeKeyAndOrderFront:nil];
- return YES;
+ NSWindow *target=[self reopenWindow:app];
+ if(!target)return YES;
+ BOOL foreground=app.active&&!app.hidden&&target.keyWindow&&
+                 NSProcessInfo.processInfo.systemUptime-activatedAt>.25;
+ BOOL mainWindow=editing?isCameraEditor(target):target==(browsing?browser.window:win);
+ if(foreground&&mainWindow&&target.visible&&!target.miniaturized&&
+    !target.attachedSheet&&!target.sheetParent&&!(target.styleMask&NSWindowStyleMaskFullScreen)){
+  if(target.styleMask&NSWindowStyleMaskMiniaturizable)[target miniaturize:nil];
+  else if(editing)[app hide:nil];
+ }else [self showReopenWindow:target];
+ // Do not let AppKit immediately restore the window we just minimized.
+ return NO;
 }
 -(NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication*)app{
  if(!editing)return NSTerminateNow;

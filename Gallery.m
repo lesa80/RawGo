@@ -184,14 +184,13 @@ static BOOL sameVersions(RGPhoto *a,RGPhoto *b){
  }
  return YES;
 }
-static NSColor *mint(void){return [NSColor colorWithSRGBRed:.46 green:.9 blue:.84 alpha:1];}
 @interface RGPrimary:NSButton
 @end
 @implementation RGPrimary
 -(void)drawRect:(NSRect)r{
- [(self.highlighted?NSColor.whiteColor:mint()) setFill];
+ [(self.highlighted?NSColor.whiteColor:NSColor.controlAccentColor) setFill];
  [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds,1,1) xRadius:20 yRadius:20]fill];
- NSDictionary *attrs=@{NSFontAttributeName:[NSFont systemFontOfSize:14 weight:NSFontWeightSemibold],NSForegroundColorAttributeName:[NSColor colorWithWhite:.08 alpha:1]};
+ NSDictionary *attrs=@{NSFontAttributeName:[NSFont systemFontOfSize:14 weight:NSFontWeightSemibold],NSForegroundColorAttributeName:self.highlighted?NSColor.blackColor:RGAccentText()};
  NSSize sz=[self.title sizeWithAttributes:attrs];
  [self.title drawAtPoint:NSMakePoint((NSWidth(self.bounds)-sz.width)/2,(NSHeight(self.bounds)-sz.height)/2) withAttributes:attrs];
 }
@@ -214,7 +213,7 @@ static BOOL dark(NSView *v){
 -(void)drawRect:(NSRect)dirty{
  BOOL on=self.state==NSControlStateValueOn;
  NSRect track=NSInsetRect(self.bounds,0,2);
- NSColor *fill=on?mint():[NSColor colorWithWhite:dark(self)?1:0 alpha:.2];
+ NSColor *fill=on?NSColor.controlAccentColor:[NSColor colorWithWhite:dark(self)?1:0 alpha:.2];
  [(self.highlighted?[fill blendedColorWithFraction:.14 ofColor:NSColor.blackColor]:fill) setFill];
  [[NSBezierPath bezierPathWithRoundedRect:track xRadius:12 yRadius:12]fill];
  CGFloat x=on?NSMaxX(track)-23:NSMinX(track)+3;
@@ -230,7 +229,7 @@ static BOOL dark(NSView *v){
  CGFloat y=NSMidY(self.bounds),x=9+(NSWidth(self.bounds)-18)*(self.doubleValue-self.minValue)/(self.maxValue-self.minValue);
  [[NSColor colorWithWhite:.55 alpha:.42]setFill];
  [[NSBezierPath bezierPathWithRoundedRect:R(8,y-2,NSWidth(self.bounds)-16,4) xRadius:2 yRadius:2]fill];
- [(dark(self)?mint():ink(0x28bcb0))setFill];[[NSBezierPath bezierPathWithRoundedRect:R(8,y-2,x-8,4) xRadius:2 yRadius:2]fill];
+ [NSColor.controlAccentColor setFill];[[NSBezierPath bezierPathWithRoundedRect:R(8,y-2,x-8,4) xRadius:2 yRadius:2]fill];
  [[NSColor colorWithWhite:0 alpha:.15]setFill];[[NSBezierPath bezierPathWithOvalInRect:R(x-9,y-10,18,18)]fill];
  [NSColor.whiteColor setFill];[[NSBezierPath bezierPathWithOvalInRect:R(x-8,y-8,16,16)]fill];
 }
@@ -304,17 +303,10 @@ static BOOL shouldExpandGallery(NSRect frame,NSRect available){
 -(void)mouseDragged:(NSEvent*)event{self.resize(event.locationInWindow.x);}
 
 @end
-static void glass(NSVisualEffectView *view,CGFloat radius){
- view.material=NSVisualEffectMaterialHUDWindow;view.blendingMode=NSVisualEffectBlendingModeWithinWindow;
- view.state=NSVisualEffectStateActive;view.appearance=[NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
- view.wantsLayer=YES;view.layer.cornerRadius=radius;view.layer.cornerCurve=kCACornerCurveContinuous;
- view.layer.masksToBounds=YES;view.layer.borderWidth=1;
- view.layer.borderColor=[NSColor colorWithWhite:1 alpha:.24].CGColor;
- view.layer.backgroundColor=[NSColor colorWithWhite:.08 alpha:.38].CGColor;
-}
+#import "Glass.h"
 static const CGFloat galleryTopSpace=78;
 static const CGFloat pinnedFirstRow=galleryTopSpace+6;
-@interface RGGalleryBar:NSVisualEffectView
+@interface RGGalleryBar:RGGlassPanel
 @property(weak) NSView *canvas;
 @end
 @implementation RGGalleryBar
@@ -345,7 +337,7 @@ static const CGFloat pinnedFirstRow=galleryTopSpace+6;
  NSBezierPath *path=[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds,.5,.5) xRadius:radius yRadius:radius];
  if(_active||(!_plain&&!_row)||_hovered||self.highlighted){
   if(_active){
-   NSColor *accent=ink(night?0x53efdb:0x157dad);
+   NSColor *accent=NSColor.controlAccentColor;
    NSGradient *wash=[[NSGradient alloc]initWithStartingColor:[accent colorWithAlphaComponent:night?.25:.18] endingColor:[accent colorWithAlphaComponent:night?.15:.10]];
    [wash drawInBezierPath:path angle:0];
    [[accent colorWithAlphaComponent:.22]setStroke];[path stroke];
@@ -354,7 +346,7 @@ static const CGFloat pinnedFirstRow=galleryTopSpace+6;
   }
   if(!_row&&!_plain){[[NSColor colorWithWhite:night?1:0 alpha:.08] setStroke];[path stroke];}
  }
- NSColor *fg=self.contentTintColor?:(_active?(night?ink(0x98fff1):ink(0x125585)):(night?ink(0xf2f5fa):ink(0x233140)));
+ NSColor *fg=self.contentTintColor?:(_active?NSColor.labelColor:(night?ink(0xf2f5fa):ink(0x233140)));
  if(!self.enabled)fg=NSColor.disabledControlTextColor;
  NSString *title=self.imagePosition==NSImageOnly||(self.image&&w<60)?@"":[self displayTitle];
  NSMutableParagraphStyle *style=[NSMutableParagraphStyle new];style.lineBreakMode=NSLineBreakByTruncatingMiddle;
@@ -378,7 +370,7 @@ static const CGFloat pinnedFirstRow=galleryTopSpace+6;
  NSRect textRect=R(x,round((h-size.height)/2),MAX(0,w-x-4),size.height+1);
  if(_activeFormat.length&&NSMaxRange(_formatRange)<=title.length){
   NSMutableAttributedString *formats=[[NSMutableAttributedString alloc]initWithString:title attributes:attrs];
-  [formats addAttribute:NSForegroundColorAttributeName value:mint() range:_formatRange];
+  [formats addAttribute:NSForegroundColorAttributeName value:NSColor.controlAccentColor range:_formatRange];
   // Keep the full ordered list. Pan only if the selected format would be clipped.
   CGFloat end=[[title substringToIndex:NSMaxRange(_formatRange)] sizeWithAttributes:attrs].width;
   [NSGraphicsContext saveGraphicsState];NSRectClip(textRect);
@@ -395,7 +387,7 @@ static const CGFloat pinnedFirstRow=galleryTopSpace+6;
 -(void)mouseDown:(NSEvent*)down{
  if(down.modifierFlags&NSEventModifierFlagControl){[super mouseDown:down];return;}
  NSView *list=self.superview;
- NSView *line=[NSView new];line.wantsLayer=YES;line.layer.backgroundColor=mint().CGColor;
+ NSView *line=[NSView new];line.wantsLayer=YES;line.layer.backgroundColor=NSColor.controlAccentColor.CGColor;
  BOOL dragging=NO,after=NO;
  RGFolderRow *target=nil;
  self.highlighted=YES;
@@ -506,7 +498,7 @@ static NSString *megabytes(unsigned long long bytes){
   if(!value.length)return;
   NSMutableAttributedString *badge=[[NSMutableAttributedString alloc]initWithString:value attributes:@{NSFontAttributeName:[NSFont systemFontOfSize:w<110?10:12 weight:NSFontWeightSemibold],NSForegroundColorAttributeName:NSColor.whiteColor}];
   NSRange range=[value rangeOfString:active];
-  if(range.location!=NSNotFound)[badge addAttribute:NSForegroundColorAttributeName value:mint() range:range];
+  if(range.location!=NSNotFound)[badge addAttribute:NSForegroundColorAttributeName value:NSColor.controlAccentColor range:range];
   NSSize size=badge.size;
   CGFloat x=MIN(10,MAX(0,(w-size.width-14)/2));
   NSRect box=R(x,h-32,ceil(size.width)+14,23);
@@ -549,7 +541,7 @@ static NSString *megabytes(unsigned long long bytes){
   CGFloat top=y+line*pos.y;
   if(i&&pos.x>0)[separator drawAtPoint:NSMakePoint(8+pos.x-sep,top) withAttributes:base];
   NSMutableDictionary *attrs=base.mutableCopy;
-  attrs[NSForegroundColorAttributeName]=!i&&versions.count>1?mint():[NSColor colorWithWhite:1 alpha:.83];
+  attrs[NSForegroundColorAttributeName]=!i&&versions.count>1?NSColor.controlAccentColor:[NSColor colorWithWhite:1 alpha:.83];
   [parts[i] drawInRect:R(8+pos.x,top,MAX(1,width-pos.x),line) withAttributes:attrs];
  }
 
@@ -593,14 +585,15 @@ static NSString *megabytes(unsigned long long bytes){
   layer.contents=(__bridge id)[_photo CGImageForProposedRect:NULL context:nil hints:nil];
  }
  layer.borderWidth=_chosen?4:_focused?3:0;
- if(layer.borderWidth)layer.borderColor=(_chosen?mint():NSColor.controlAccentColor).CGColor;
+ if(layer.borderWidth)layer.borderColor=NSColor.controlAccentColor.CGColor;
  CGFloat w=NSWidth(self.bounds),h=NSHeight(self.bounds),density=self.window.backingScaleFactor?:1;
  if(_chosen){
   if(!checkLayer){
    checkLayer=[self labelLayer:17];checkLayer.string=@"✓";
-   checkLayer.cornerRadius=13;checkLayer.backgroundColor=mint().CGColor;
-   checkLayer.foregroundColor=NSColor.blackColor.CGColor;
+   checkLayer.cornerRadius=13;
   }
+  checkLayer.backgroundColor=NSColor.controlAccentColor.CGColor;
+  checkLayer.foregroundColor=RGAccentText().CGColor;
   checkLayer.contentsScale=density;checkLayer.frame=R(w-37,10,26,26);
  }
  checkLayer.hidden=!_chosen;
@@ -640,9 +633,9 @@ static NSString *megabytes(unsigned long long bytes){
  if(self.failure)[self.failure drawInRect:NSInsetRect(r,10,18) withAttributes:@{NSForegroundColorAttributeName:NSColor.labelColor}];
  if(self.focused&&!self.chosen){[NSColor.controlAccentColor setStroke];shape.lineWidth=6;[shape stroke];}
  if(self.chosen){
-  [mint() setStroke];shape.lineWidth=8;[shape stroke];[mint() setFill];
+  [NSColor.controlAccentColor setStroke];shape.lineWidth=8;[shape stroke];[NSColor.controlAccentColor setFill];
   [[NSBezierPath bezierPathWithOvalInRect:R(NSMaxX(r)-37,10,26,26)]fill];
-  [@"✓" drawAtPoint:NSMakePoint(NSMaxX(r)-31,13) withAttributes:@{NSFontAttributeName:[NSFont boldSystemFontOfSize:16],NSForegroundColorAttributeName:NSColor.blackColor}];
+  [@"✓" drawAtPoint:NSMakePoint(NSMaxX(r)-31,13) withAttributes:@{NSFontAttributeName:[NSFont boldSystemFontOfSize:16],NSForegroundColorAttributeName:RGAccentText()}];
  }
 }
 @end
@@ -677,8 +670,11 @@ static CGFloat viewerScale(NSSize area,NSSize image,BOOL fill){
  NSScrollView *scroll,*rail;
  Board *board,*folders;
  RGPreferencesPanel *settingsPanel;
+ __weak NSVisualEffectView *settingsBlur;
+ __weak NSView *settingsWash;
+ BOOL showingGlass;
  id settingsClicks,otherClicks;
- RGGalleryBar *top;NSVisualEffectView *bottom;NSView *afterNav,*afterZoom;RGDivider *divider;CGFloat railWidth;NSButton *addFirst;
+ RGGalleryBar *top;RGGlassPanel *bottom;NSView *afterNav,*afterZoom;RGDivider *divider;CGFloat railWidth;NSButton *addFirst;
  RGSurface *surface;NSView *brand;NSButton *releaseBadge;__weak NSButton *updateButton;NSVisualEffectView *material;NSView *tint;NSButton *preferences,*compactButton;NSTextField *folderHeading;NSTextField *nameLabel,*versionLabel,*cameraLabel;NSButton *smaller,*larger,*railAdd;NSTextField *tally;
  NSButton *side,*layout,*pick,*more,*edit,*clear,*fav,*swap,*zoomButton,*fillButton,*back,*info,*prev,*next;
  NSSlider *slider;
@@ -722,6 +718,7 @@ static CGFloat viewerScale(NSSize area,NSSize image,BOOL fill){
 -(void)theme{
  NSInteger choice=[prefs integerForKey:@"Theme"];
  _window.appearance=choice==2?nil:[NSAppearance appearanceNamed:choice==1?NSAppearanceNameAqua:NSAppearanceNameDarkAqua];
+ if(surface)[self refreshGlass:nil];
 }
 -(void)adjustScale:(NSButton*)b{
  if(single||!frames.count)return;
@@ -840,14 +837,14 @@ static CGFloat viewerScale(NSSize area,NSSize image,BOOL fill){
  versionLabel=text(brand,version.length?[@"v" stringByAppendingString:version]:@"",13);
  versionLabel.textColor=NSColor.secondaryLabelColor;
  releaseBadge=btn(brand,@"",self,@selector(checkRawGoUpdate:));
- releaseBadge.hidden=YES;releaseBadge.contentTintColor=mint();
+ releaseBadge.hidden=YES;releaseBadge.contentTintColor=NSColor.controlAccentColor;
  cameraLabel=text(brand,@"",13);
  [self setCameraVersion:nil];
  rail=[NSScrollView new];rail.drawsBackground=NO;rail.automaticallyAdjustsContentInsets=NO;rail.hasVerticalScroller=YES;rail.autohidesScrollers=YES;
  folders=[Board new];rail.documentView=folders;[v addSubview:rail];
  empty=text(v,@"",17);empty.alignment=NSTextAlignmentCenter;empty.textColor=NSColor.secondaryLabelColor;
  photo=[PhotoView new];photo.imageScaling=NSImageScaleAxesIndependently;[board addSubview:photo];
- top=[RGGalleryBar new];top.canvas=board;glass(top,28);bottom=[NSVisualEffectView new];glass(bottom,30);
+ top=[RGGalleryBar new];top.canvas=board;top.layer.cornerRadius=28;bottom=[RGGlassPanel new];bottom.layer.cornerRadius=30;
  afterNav=[NSView new];afterZoom=[NSView new];
  for(NSView *line in @[afterNav,afterZoom]){
   [bottom addSubview:line];line.wantsLayer=YES;
@@ -882,7 +879,7 @@ static CGFloat viewerScale(NSSize area,NSSize image,BOOL fill){
  layout=btn(top,RGText(@"Ряды"),self,@selector(modes:));
  slider=[RGSizeSlider new];slider.minValue=120;slider.maxValue=480;slider.target=self;slider.action=@selector(resize:);slider.continuous=YES;slider.accessibilityLabel=RGText(@"Размер снимков");[top addSubview:slider];
  pick=btn(top,RGText(@"Выбрать"),self,@selector(selectMode:));more=btn(top,@"",self,@selector(menu:));symbol(more,@"ellipsis",RGText(@"Вид и настройки"));
- for(RGPill *b in @[smaller,larger,side])b.plain=YES;slider.trackFillColor=mint();
+ for(RGPill *b in @[smaller,larger,side])b.plain=YES;slider.trackFillColor=NSColor.controlAccentColor;
  edit=[RGPrimary new];edit.bordered=NO;edit.target=self;edit.action=@selector(send:);[bottom addSubview:edit];
  count=text(bottom,@"",13);count.textColor=NSColor.labelColor;
  clear=btn(bottom,RGText(@"Снять выбор"),self,@selector(reset:));
@@ -930,6 +927,8 @@ static CGFloat viewerScale(NSSize area,NSSize image,BOOL fill){
   else if((event.modifierFlags&NSEventModifierFlagCommand)&&[g handle:event])return nil;
   return event;
  }];
+ [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refreshGlass:) name:NSSystemColorsDidChangeNotification object:nil];
+ [self refreshGlass:nil];
  poll=[NSTimer scheduledTimerWithTimeInterval:5 repeats:YES block:^(NSTimer*t){[weak check];}];
  return self;
 }
@@ -942,13 +941,18 @@ static CGFloat viewerScale(NSSize area,NSSize image,BOOL fill){
 +(void)styleBackground:(NSVisualEffectView*)blur overlay:(NSView*)overlay{
  blur.blendingMode=NSVisualEffectBlendingModeBehindWindow;
  blur.material=NSVisualEffectMaterialSidebar;blur.state=NSVisualEffectStateActive;
- BOOL solid=NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency;
- BOOL night=dark(overlay);
- blur.alphaValue=solid?0:.36;
- overlay.layer.backgroundColor=[ink(night?0x040405:0xf1f6fa) colorWithAlphaComponent:solid?1:(night?.69:.68)].CGColor;
+ applyGlass(blur,overlay,NO);
 }
 -(void)refreshGlass:(NSNotification*)note{
+ if([note.name isEqual:NSSystemColorsDidChangeNotification]){
+  for(Tile *tile in tiles.allValues)tile.needsDisplay=YES;
+  [_window.contentView setNeedsDisplay:YES];
+ }
  [Gallery styleBackground:material overlay:tint];
+ [top refreshMaterial];[bottom refreshMaterial];[details.backdrop refreshMaterial];
+ details.backdrop.alphaValue=details.compact&&!reduceGlass()?.55:1;
+ if(settingsWash)applyGlass(settingsBlur,settingsWash,NO);
+ if(note&&showingGlass&&settingsPanel)[self buildSettings:settingsPanel];
  BOOL night=dark(surface);
  NSColor *muted=[ink(night?0xe2edff:0x293c51) colorWithAlphaComponent:night?.83:.82];
  versionLabel.textColor=cameraLabel.textColor=folderHeading.textColor=muted;
@@ -1416,7 +1420,6 @@ static NSString *zoomKey(int layout){
  CGFloat w=NSWidth(bounds),h=NSHeight(bounds);
  CGFloat left=panel&&!single?MIN(railWidth,w-360):0;
  CGFloat body=h-(barPinned?galleryTopSpace:0);
- [self refreshGlass:nil];
 
  ((RGWindow*)_window).sidebarArea=R(0,0,left,h);
  rail.hidden=brand.hidden=railAdd.hidden=folderHeading.hidden=divider.hidden=!left;
@@ -1455,7 +1458,7 @@ static NSString *zoomKey(int layout){
  BOOL every=items.count&&chosen.count==items.count;
  symbol(pick,!selecting?@"checkmark.rectangle.stack":every?@"minus.square.fill":@"checkmark.square.fill",
   !selecting?RGText(@"Войти в режим выбора"):every?RGText(@"Снять всё"):RGText(@"Выбрать всё"));
- pick.contentTintColor=selecting?(dark(top)?mint():ink(0x147b79)):nil;
+ pick.contentTintColor=selecting?NSColor.controlAccentColor:nil;
  ((RGPill*)pick).active=selecting;pick.needsDisplay=YES;
  // Sections: navigation, layout and zoom, filtering and selection, app actions.
  // Keep the bar centered on the canvas, reserving equal margins for the traffic lights.
@@ -1606,17 +1609,17 @@ static NSString *zoomKey(int layout){
   RGPill *zoomPill=(RGPill*)zoomButton;
   zoomPill.hoverTitle=manualZoom&&zoom?@"FIT":nil;
   zoomPill.needsDisplay=YES;
-  zoomButton.contentTintColor=mint();
+  zoomButton.contentTintColor=NSColor.controlAccentColor;
   zoomButton.toolTip=zoom?RGText(@"Вписать"):RGText(@"100% оригинала");
   fillButton.frame=R(x,10,step,40);x+=step;
   symbol(fillButton,@"arrow.up.left.and.arrow.down.right",RGText(@"Автозаполнение при близких пропорциях"));
-  fillButton.contentTintColor=autoFill?mint():nil;
+  fillButton.contentTintColor=autoFill?NSColor.controlAccentColor:nil;
   ((RGPill*)fillButton).active=autoFill;
   fillButton.accessibilityValue=autoFill?@YES:@NO;
   fillButton.needsDisplay=YES;
   afterZoom.frame=R(x+gutter/2,19,1,22);x+=gutter;
   fav.frame=R(x,10,step,40);x+=step;symbol(fav,[self starred:p]?@"heart.fill":@"heart",RGText(@"Отметить"));
-  info.frame=R(x,10,compact?53:56,40);x+=NSWidth(info.frame);info.contentTintColor=showInfo?mint():nil;
+  info.frame=R(x,10,compact?53:56,40);x+=NSWidth(info.frame);info.contentTintColor=showInfo?NSColor.controlAccentColor:nil;
   more.frame=R(x,10,step,40);x+=step+6;
   for(RGPill *button in @[back,prev,next,swap,fav,zoomButton,fillButton,info])button.plain=YES;
   edit.frame=R(x,10,b-x-10,40);
@@ -2177,23 +2180,98 @@ static NSString *zoomKey(int layout){
 -(void)refreshUpdateButton{
  NSString *title=_availableVersion.length?[NSString stringWithFormat:RGText(@"Скачать версию %@"),_availableVersion]:RGText(@"Проверить обновления…");
  updateButton.title=title;
- updateButton.contentTintColor=_availableVersion.length?(dark(updateButton)?mint():ink(0x157dad)):nil;
+ updateButton.contentTintColor=_availableVersion.length?NSColor.controlAccentColor:nil;
  symbol(releaseBadge,@"arrow.down.circle.fill",title);
  releaseBadge.hidden=!_availableVersion.length;
 }
 -(void)setAvailableVersion:(NSString*)value{
  _availableVersion=[value copy];[self refreshUpdateButton];[self arrange];
 }
+-(void)toggleGlassSettings:(id)sender{
+ showingGlass=!showingGlass;
+ NSRect frame=settingsPanel.frame;
+ CGFloat height=showingGlass?372:644;
+ frame.origin.y+=frame.size.height-height;frame.size.height=height;
+ [settingsPanel setFrame:frame display:NO];
+ [self buildSettings:settingsPanel];
+}
+-(void)updateGlassPreferences{
+ [self refreshGlass:nil];
+ [NSNotificationCenter.defaultCenter postNotificationName:@"RawGoGlassChanged" object:self];
+}
+-(void)changeGlass:(NSControl*)sender{
+ if([sender isKindOfClass:NSSlider.class]){
+  NSInteger percent=lround(sender.doubleValue);
+  [prefs setInteger:percent forKey:sender.identifier];
+  NSTextField *value=(NSTextField*)[sender.superview viewWithTag:sender.tag+100];
+  value.stringValue=[NSString stringWithFormat:@"%ld%%",(long)percent];
+ }else [prefs setBool:![(NSButton*)sender state] forKey:sender.identifier];
+ [self updateGlassPreferences];
+}
+-(void)resetGlass:(id)sender{
+ for(NSString *key in @[@"GlassBackground",@"GlassPanel",@"GlassShade",@"DisableGlassBlur"])
+  [prefs removeObjectForKey:key];
+ [self updateGlassPreferences];[self buildSettings:settingsPanel];
+}
+-(void)buildGlassSettings:(NSView*)v{
+ NSButton *backButton=btn(v,@"",self,@selector(toggleGlassSettings:));
+ symbol(backButton,@"chevron.left",RGText(@"Назад"));backButton.identifier=@"AppearanceBack";
+ backButton.frame=R(24,312,38,38);
+ text(v,RGText(@"Оформление"),22).frame=R(76,315,460,30);
+ NSView *card=[[NSView alloc]initWithFrame:R(24,99,528,196)];
+ card.wantsLayer=YES;card.layer.cornerRadius=16;
+ card.layer.backgroundColor=[NSColor colorWithWhite:dark(v)?1:0 alpha:dark(v)?.075:.055].CGColor;
+ [v addSubview:card];
+ NSArray *names=@[RGText(@"Размытие"),RGText(@"Прозрачность фона"),RGText(@"Затемнение фона"),RGText(@"Прозрачность панелей")];
+ NSArray *keys=@[@"DisableGlassBlur",@"GlassBackground",@"GlassShade",@"GlassPanel"];
+ BOOL reduced=reduceGlass();
+ for(NSInteger i=0;i<4;i++){
+  CGFloat y=246-i*49;
+  if(i){NSBox *line=[NSBox new];line.boxType=NSBoxSeparator;line.frame=R(40,y+49,496,1);[v addSubview:line];}
+  NSString *key=keys[i];
+  NSTextField *label=text(v,names[i],14);label.frame=R(41,y+13,250,22);
+  NSControl *control;
+  if(!i){
+   RGSettingsSwitch *toggle=[[RGSettingsSwitch alloc]initWithFrame:R(488,y+10,46,28)];
+   toggle.state=!reduced&&![prefs boolForKey:key];control=toggle;
+  }else{
+   RGSizeSlider *bar=[[RGSizeSlider alloc]initWithFrame:R(292,y+12,188,25)];
+   bar.minValue=0;bar.maxValue=i==2?100:75;bar.continuous=YES;bar.tag=10+i;
+   bar.integerValue=reduced&&i!=2?0:glassValue(key);
+   NSTextField *value=text(v,[NSString stringWithFormat:@"%ld%%",(long)bar.integerValue],13);
+   value.tag=bar.tag+100;value.alignment=NSTextAlignmentRight;value.frame=R(482,y+13,51,21);
+   value.font=[NSFont monospacedDigitSystemFontOfSize:13 weight:NSFontWeightMedium];
+   value.textColor=NSColor.labelColor;control=bar;
+  }
+  control.identifier=key;control.accessibilityLabel=names[i];
+  control.target=self;control.action=@selector(changeGlass:);control.enabled=!reduced||i==2;
+  if(!control.enabled){control.alphaValue=.45;label.alphaValue=.55;}
+  [v addSubview:control];
+ }
+ NSTextField *hint=text(v,reduced?RGText(@"В macOS включено уменьшение прозрачности."):RGText(@"Снимки и текст остаются непрозрачными."),13);
+ hint.maximumNumberOfLines=3;hint.lineBreakMode=NSLineBreakByWordWrapping;
+ CGFloat hintHeight=ceil([hint.cell cellSizeForBounds:R(0,0,360,68)].height);
+ hint.frame=R(26,round(50-hintHeight/2),360,hintHeight);
+ hint.textColor=NSColor.secondaryLabelColor;
+ NSButton *reset=btn(v,RGText(@"Сбросить"),self,@selector(resetGlass:));
+ reset.identifier=@"GlassReset";reset.frame=R(400,32,152,36);
+ reset.font=[NSFont systemFontOfSize:14 weight:NSFontWeightMedium];
+}
 -(void)buildSettings:(NSPanel*)sheet{
  sheet.appearance=_window.appearance;sheet.opaque=NO;sheet.backgroundColor=NSColor.clearColor;
  NSView *v=[[NSView alloc]initWithFrame:sheet.contentView.bounds];sheet.contentView=v;
  NSVisualEffectView *glassLayer=[[NSVisualEffectView alloc]initWithFrame:v.bounds];
- glassLayer.blendingMode=material.blendingMode;glassLayer.material=material.material;
- glassLayer.state=NSVisualEffectStateActive;glassLayer.alphaValue=material.alphaValue;[v addSubview:glassLayer];
+ settingsBlur=glassLayer;[v addSubview:glassLayer];
  NSView *wash=[[NSView alloc]initWithFrame:v.bounds];wash.wantsLayer=YES;
- wash.layer.backgroundColor=tint.layer.backgroundColor;[v addSubview:wash];
- NSColor *accent=dark(v)?mint():ink(0x157dad);
- text(v,RGText(@"Настройки"),22).frame=R(25,592,524,30);
+ settingsWash=wash;[v addSubview:wash];[Gallery styleBackground:glassLayer overlay:wash];
+ if(showingGlass){[self buildGlassSettings:v];return;}
+ NSButton *appearance=btn(v,RGText(@"Оформление"),self,@selector(toggleGlassSettings:));
+ appearance.identifier=@"Appearance";appearance.frame=R(354,588,198,36);
+ appearance.font=[NSFont systemFontOfSize:14 weight:NSFontWeightMedium];
+ appearance.image=[NSImage imageWithSystemSymbolName:@"slider.horizontal.3" accessibilityDescription:nil];
+ appearance.imagePosition=NSImageLeading;
+ NSColor *accent=NSColor.labelColor;
+ text(v,RGText(@"Настройки"),22).frame=R(25,592,320,30);
  NSArray *sections=@[
   @[RGText(@"Общие"),@"gearshape",@[
    @[@"RawGoLanguage",RGText(@"Язык"),@[RGText(@"Автоматически"),@"Русский",@"English",@"Deutsch",@"Français",@"Español",@"Italiano",@"Српски",@"简体中文"]],
@@ -2270,6 +2348,7 @@ static NSString *zoomKey(int layout){
  else [prefs setInteger:index forKey:key];
  if([key isEqual:@"Theme"]){
   [self theme];[self arrange];[self buildSettings:sheet];
+  [NSNotificationCenter.defaultCenter postNotificationName:@"RawGoGlassChanged" object:self];
  }else if([key isEqual:@"Separate"]||[key isEqual:@"JPEG"]){
   [self syncPairControls:sheet.contentView];alternate=NO;[self scan:YES];if([key isEqual:@"Separate"])[self refreshCounts];
  }else if([key isEqual:@"DisableAutoFit"]){
@@ -2285,7 +2364,7 @@ static NSString *zoomKey(int layout){
  settingsClicks=otherClicks=nil;
  NSWindow *parent=settingsPanel.parentWindow;
  [parent removeChildWindow:settingsPanel];
- settingsPanel.delegate=nil;[settingsPanel orderOut:nil];settingsPanel=nil;
+ showingGlass=NO;settingsPanel.delegate=nil;[settingsPanel orderOut:nil];settingsPanel=nil;
  if(parent.visible&&NSApp.active)[parent makeKeyWindow];
 }
 -(void)settings:(id)sender{

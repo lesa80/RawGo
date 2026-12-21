@@ -1,4 +1,9 @@
 #import <Cocoa/Cocoa.h>
+static inline NSColor *RGAccentText(void){
+ NSColor *c=[NSColor.controlAccentColor colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+ CGFloat r=c.redComponent,g=c.greenComponent,b=c.blueComponent;
+ return .2126*r*r+.7152*g*g+.0722*b*b>.20?NSColor.blackColor:NSColor.whiteColor;
+}
 @interface Gallery : NSObject
 +(void)styleBackground:(NSVisualEffectView*)blur overlay:(NSView*)overlay;
 @property(copy) void (^sendFiles)(NSArray<NSURL*> *);

@@ -211,11 +211,14 @@ static Entry loadCamera(){
 }
 // The editor restores its own saved frame while entering the modal loop.
 // Resize only its main panel once, after it has appeared, never Adobe alerts.
+static BOOL isCameraEditor(NSWindow *w){
+ return [w.title hasPrefix:@"Camera Raw"]&&(w.styleMask&NSWindowStyleMaskResizable)&&
+        !w.sheetParent&&(w.visible||w.miniaturized);
+}
 static NSTimer *maximizeEditorOnOpen(NSScreen *source){
  NSTimer *timer=[NSTimer timerWithTimeInterval:.10 repeats:YES block:^(NSTimer *timer){
   for(NSWindow *w in NSApp.windows){
-   if(![w.title hasPrefix:@"Camera Raw"]||!(w.styleMask&NSWindowStyleMaskResizable)||
-      w.sheetParent||(!w.visible&&!w.miniaturized))continue;
+   if(!isCameraEditor(w))continue;
    if(w.attachedSheet||(NSApp.modalWindow&&NSApp.modalWindow!=w))continue;
    [timer invalidate];
    if(w.miniaturized)[w deminiaturize:nil];

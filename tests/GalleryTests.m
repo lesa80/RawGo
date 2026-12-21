@@ -39,7 +39,7 @@ int main(int argc,char **argv){@autoreleasepool{
  NSView *bar=[g valueForKey:@"top"];
  Board *galleryBoard=[g valueForKey:@"board"];
  NSScrollView *galleryScroll=[g valueForKey:@"scroll"];
- assert([[g valueForKey:@"tally"] isHidden]&&[bar isKindOfClass:NSVisualEffectView.class]);
+ assert([[g valueForKey:@"tally"] isHidden]&&[bar isKindOfClass:RGGlassPanel.class]&&[((RGGlassPanel*)bar).blur isKindOfClass:NSVisualEffectView.class]);
  assert(NSMaxY(galleryScroll.frame)==NSHeight(v.bounds));
  NSButton *pin=[g valueForKey:@"pinButton"];
  assert(pin.image&&![[g valueForKey:@"barPinned"] boolValue]);

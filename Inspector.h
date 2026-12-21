@@ -129,7 +129,7 @@ static NSArray *metadataGroups(NSURL *url,NSDictionary *d){
 }
 
 @interface RGInspector:NSView
-@property NSVisualEffectView *backdrop;
+@property RGGlassPanel *backdrop;
 @property NSView *summary;
 @property NSTimer *collapseTimer;
 @property BOOL compact;
@@ -151,7 +151,7 @@ static NSArray *metadataGroups(NSURL *url,NSDictionary *d){
 -(instancetype)initWithFrame:(NSRect)frame{
  if(!(self=[super initWithFrame:frame]))return nil;
  self.wantsLayer=YES;self.appearance=[NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
- _backdrop=[[NSVisualEffectView alloc]initWithFrame:self.bounds];glass(_backdrop,24);
+ _backdrop=[[RGGlassPanel alloc]initWithFrame:self.bounds];_backdrop.layer.cornerRadius=24;
  [self addSubview:_backdrop];
  _summary=[[NSView alloc]initWithFrame:R(0,0,144,40)];_summary.hidden=YES;[self addSubview:_summary];
  [self addTrackingArea:[[NSTrackingArea alloc]initWithRect:NSZeroRect options:NSTrackingInVisibleRect|NSTrackingMouseEnteredAndExited|NSTrackingActiveAlways owner:self userInfo:nil]];
@@ -163,7 +163,7 @@ static NSArray *metadataGroups(NSURL *url,NSDictionary *d){
  _autoCompact=btn(self,@"",self,@selector(toggleCompact:));
  symbol(_autoCompact,@"rectangle.compress.vertical",RGText(@"Упрощать при уходе курсора"));
  _autoCompact.state=![prefs boolForKey:@"KeepExifExpanded"];
- _autoCompact.contentTintColor=_autoCompact.state?mint():nil;
+ _autoCompact.contentTintColor=_autoCompact.state?NSColor.controlAccentColor:nil;
  _scroll=[NSScrollView new];_scroll.drawsBackground=NO;_scroll.hasVerticalScroller=YES;_scroll.autohidesScrollers=YES;
  _scroll.automaticallyAdjustsContentInsets=NO;_body=[Board new];_scroll.documentView=_body;[self addSubview:_scroll];
  return self;
@@ -179,7 +179,7 @@ static NSArray *metadataGroups(NSURL *url,NSDictionary *d){
 }
 -(void)toggleCompact:(NSButton*)sender{
  sender.state=[prefs boolForKey:@"KeepExifExpanded"];
- sender.contentTintColor=sender.state?mint():nil;
+ sender.contentTintColor=sender.state?NSColor.controlAccentColor:nil;
  sender.needsDisplay=YES;
  [prefs setBool:!sender.state forKey:@"KeepExifExpanded"];
  [_collapseTimer invalidate];_collapseTimer=nil;
@@ -273,7 +273,7 @@ static NSArray *metadataGroups(NSURL *url,NSDictionary *d){
   NSTextField *label=text(_summary,lines[i],11);
   label.font=title?heading:font;
   label.alignment=title?NSTextAlignmentLeft:NSTextAlignmentRight;
-  label.textColor=title?mint():NSColor.whiteColor;
+  label.textColor=title?NSColor.controlAccentColor:NSColor.whiteColor;
   label.alphaValue=title?.52:.60;
   label.frame=R(12,y,width-24,15);
   NSShadow *shadow=[NSShadow new];shadow.shadowColor=[NSColor colorWithWhite:0 alpha:.7];
@@ -313,7 +313,7 @@ static NSArray *metadataGroups(NSURL *url,NSDictionary *d){
   if(![previous isEqual:field[1]]){
    previous=field[1];
    NSTextField *heading=text(_body,RGText(previous),14);
-   heading.textColor=mint();heading.frame=R(18,y+6,284,20);y+=30;
+   heading.textColor=NSColor.controlAccentColor;heading.frame=R(18,y+6,284,20);y+=30;
   }
   NSButton *item=[NSButton checkboxWithTitle:RGText(field[2]) target:self action:@selector(toggleField:)];
   item.identifier=field[0];item.state=[selected containsObject:field[0]];
@@ -323,7 +323,7 @@ static NSArray *metadataGroups(NSURL *url,NSDictionary *d){
 }
 -(void)chooseFields:(NSButton*)sender{
  _choosingFields=!_choosingFields;[_collapseTimer invalidate];
- sender.contentTintColor=_choosingFields?mint():nil;sender.needsDisplay=YES;
+ sender.contentTintColor=_choosingFields?NSColor.controlAccentColor:nil;sender.needsDisplay=YES;
  [self render];[_body scrollPoint:NSZeroPoint];
  if(!_choosingFields)[self collapseAfter:.28];
 }
@@ -339,7 +339,7 @@ static NSArray *metadataGroups(NSURL *url,NSDictionary *d){
  if(_compact&&_rows.count)return;
  for(NSView *v in _body.subviews.copy)[v removeFromSuperview];
  CGFloat width=NSWidth(self.bounds)-36,y=0;
- BOOL plot=[prefs boolForKey:@"Plot"];_hist.contentTintColor=plot?mint():nil;
+ BOOL plot=[prefs boolForKey:@"Plot"];_hist.contentTintColor=plot?NSColor.controlAccentColor:nil;
  if(_choosingFields){[self renderFields];return;}
  if(plot&&_image){
   RGPlot *chart=[[RGPlot alloc]initWithFrame:R(18,4,width,78)];chart.source=_image;chart.toolTip=RGText(@"RGB · По изображению превью");[_body addSubview:chart];y=90;
@@ -351,7 +351,7 @@ static NSArray *metadataGroups(NSURL *url,NSDictionary *d){
   if(![previous isEqual:r[0]]){
    previous=r[0];
    NSButton *head=btn(_body,[NSString stringWithFormat:@"%@   %@",closed?@"›":@"⌄",previous],self,@selector(collapse:));
-   head.accessibilityLabel=previous;head.frame=R(6,y,width+24,32);head.contentTintColor=mint();
+   head.accessibilityLabel=previous;head.frame=R(6,y,width+24,32);head.contentTintColor=NSColor.controlAccentColor;
    ((RGPill*)head).row=YES;head.font=[NSFont systemFontOfSize:14 weight:NSFontWeightSemibold];y+=34;
   }
   if(closed)continue;

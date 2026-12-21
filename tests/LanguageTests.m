@@ -1,6 +1,10 @@
 #define main galleryTestsMain
 #import "GalleryTests.m"
 #undef main
+static NSControl *appearanceField(NSPanel *panel,NSString *name){
+ for(NSControl *field in panel.contentView.subviews)if([field.identifier isEqual:name])return field;
+ abort();
+}
 int main(){@autoreleasepool{
  [NSApplication sharedApplication];[NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
  prefs=[[NSUserDefaults alloc]initWithSuiteName:@"local.rawgo.LanguageTests"];
@@ -52,6 +56,31 @@ int main(){@autoreleasepool{
      assert(dark(panel.contentView)==dark(g.window.contentView));
     }
    }
+   NSRect initial=panel.frame;
+   [(NSButton*)appearanceField(panel,@"Appearance") performClick:nil];spin(.08);
+   assert(NSMaxY(panel.frame)==NSMaxY(initial));
+   snap(panel.contentView,[currentLanguage stringByAppendingString:@"-glass.png"]);
+   RGGlassPanel *toolbar=[g valueForKey:@"top"];
+   NSVisualEffectView *material=[g valueForKey:@"material"];
+   NSView *tint=[g valueForKey:@"tint"];
+   NSButton *blur=(NSButton*)appearanceField(panel,@"DisableGlassBlur");
+   if(!reduceGlass()){
+    assert(!material.hidden&&!toolbar.blur.hidden&&blur.state);
+    [blur performClick:nil];assert(material.hidden&&toolbar.blur.hidden);
+    [blur performClick:nil];assert(!material.hidden&&!toolbar.blur.hidden);
+    for(NSString *key in @[@"GlassBackground",@"GlassPanel",@"GlassShade"]){
+     NSControl *control=appearanceField(panel,key);
+     control.integerValue=47;[control sendAction:control.action to:control.target];
+     assert([prefs integerForKey:key]==47&&glassValue(key)==47);
+    }
+    assert(fabs(CGColorGetAlpha(tint.layer.backgroundColor)-.53)<.001);
+    assert(fabs(CGColorGetAlpha(toolbar.wash.layer.backgroundColor)-.53)<.001);
+    assert(CGColorEqualToColor(panel.contentView.subviews[1].layer.backgroundColor,tint.layer.backgroundColor));
+   }else assert(!blur.enabled&&material.hidden&&toolbar.blur.hidden);
+   [(NSButton*)appearanceField(panel,@"GlassReset") performClick:nil];
+   assert(glassValue(@"GlassBackground")==35&&glassValue(@"GlassShade")==65&&glassValue(@"GlassPanel")==25);
+   [(NSButton*)appearanceField(panel,@"AppearanceBack") performClick:nil];spin(.05);
+   assert(NSEqualRects(panel.frame,initial));
    assert(panel.visible);[panel cancelOperation:nil];spin(.06);assert(!panel.visible);
   NSLog(@"%@ %@ %@ %lu",currentLanguage,RGText(@"Папки"),photoCount(21),translations.count);
   assert([currentLanguage isEqual:languageCodes()[index]]);

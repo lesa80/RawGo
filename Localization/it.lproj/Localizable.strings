@@ -235,3 +235,10 @@
 "Не удалось проверить обновления RawGo. Попробуйте позже." = "Impossibile cercare aggiornamenti di RawGo. Riprova più tardi.";
 "Установлена актуальная версия RawGo %@." = "RawGo %@ è aggiornato.";
 "Автозаполнение при близких пропорциях" = "Riempi la vista se le proporzioni sono simili";
+"Оформление" = "Aspetto";
+"Размытие" = "Sfocatura";
+"Прозрачность фона" = "Trasparenza dello sfondo";
+"Затемнение фона" = "Oscuramento dello sfondo";
+"Прозрачность панелей" = "Trasparenza dei pannelli";
+"В macOS включено уменьшение прозрачности." = "In macOS è attiva la riduzione della trasparenza.";
+"Снимки и текст остаются непрозрачными." = "Foto e testo rimangono opachi.";
