@@ -215,6 +215,57 @@ static BOOL isCameraEditor(NSWindow *w){
  return [w.title hasPrefix:@"Camera Raw"]&&(w.styleMask&NSWindowStyleMaskResizable)&&
         !w.sheetParent&&(w.visible||w.miniaturized);
 }
+// The icon artwork occupies about 80% of the Dock tile including its margins.
+static NSRect cameraBadgeRect(NSRect tile){
+ CGFloat side=MIN(NSWidth(tile),NSHeight(tile));
+ return NSMakeRect(NSMaxX(tile)-side*.54,NSMaxY(tile)-side*.24,side*.52,side*.21);
+}
+@interface RGCameraDockView : NSView
+@end
+@implementation RGCameraDockView
+-(void)drawRect:(NSRect)dirty{
+ [NSApp.applicationIconImage drawInRect:self.bounds];
+ NSRect badge=cameraBadgeRect(self.bounds);
+ CGFloat radius=NSHeight(badge)/2;
+ [[NSColor colorWithSRGBRed:1 green:.23 blue:.19 alpha:1]setFill];
+ [[NSBezierPath bezierPathWithRoundedRect:badge xRadius:radius yRadius:radius]fill];
+ NSString *text=@"PLUG IN";
+ NSDictionary *attrs=@{NSFontAttributeName:[NSFont systemFontOfSize:NSWidth(badge)*.215 weight:NSFontWeightSemibold],NSForegroundColorAttributeName:NSColor.whiteColor};
+ NSSize size=[text sizeWithAttributes:attrs];
+ [text drawAtPoint:NSMakePoint(NSMidX(badge)-size.width/2,NSMidY(badge)-size.height/2) withAttributes:attrs];
+}
+@end
+static void showCameraBadge(BOOL visible){
+ NSDockTile *tile=NSApp.dockTile;
+ if([tile.contentView isKindOfClass:RGCameraDockView.class]==visible)return;
+ tile.contentView=visible?[[[RGCameraDockView alloc]initWithFrame:(NSRect){NSZeroPoint,tile.size}]autorelease]:nil;
+ [tile display];
+}
+// Track only interactive editor windows, including while minimized in the Dock.
+class CameraDockBadge {
+ id opened=nil,closed=nil;
+public:
+ explicit CameraDockBadge(bool interactive){
+  if(!interactive)return;
+  __block NSWindow *editor=nil;
+  NSNotificationCenter *center=NSNotificationCenter.defaultCenter;
+  opened=[center addObserverForName:NSWindowDidBecomeKeyNotification object:nil queue:nil usingBlock:^(NSNotification *note){
+   if(isCameraEditor(note.object)){
+    editor=note.object;
+    showCameraBadge(YES);
+   }
+  }];
+  closed=[center addObserverForName:NSWindowWillCloseNotification object:nil queue:nil usingBlock:^(NSNotification *note){
+   if(note.object==editor)showCameraBadge(NO);
+  }];
+ }
+ ~CameraDockBadge(){
+  if(!opened)return;
+  [NSNotificationCenter.defaultCenter removeObserver:opened];
+  [NSNotificationCenter.defaultCenter removeObserver:closed];
+  showCameraBadge(NO);
+ }
+};
 static NSTimer *maximizeEditorOnOpen(NSScreen *source){
  NSTimer *timer=[NSTimer timerWithTimeInterval:.10 repeats:YES block:^(NSTimer *timer){
   for(NSWindow *w in NSApp.windows){
@@ -290,6 +341,7 @@ static int invoke(NSArray<NSURL*> *inputs,NSScreen *source,bool silent=false){@a
  id observer=[[NSNotificationCenter defaultCenter] addObserverForName:NSWindowDidBecomeKeyNotification object:nil queue:nil usingBlock:^(NSNotification *n){
  NSWindow *w=n.object; if([w.title containsString:@"Camera Raw"])editorShown=true;
  }];
+ CameraDockBadge badge(!silent);
  intptr_t state=0;int16_t result=0;
  NSTimer *maximize=silent?nil:maximizeEditorOnOpen(source);
  if(inputs.count>1){

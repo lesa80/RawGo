@@ -68,8 +68,17 @@
  [browser.window orderOut:nil];editing=YES;
  NSWindow *editor=[[NSWindow alloc]initWithContentRect:NSMakeRect(0,0,740,480) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskResizable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
  editor.title=@"Camera Raw — test";[editor center];
+ assert(!NSApp.dockTile.contentView);
+ CameraDockBadge badge(true);
  [self checkDock:editor];
- [editor orderOut:nil];editing=NO;
+ assert([NSApp.dockTile.contentView isKindOfClass:RGCameraDockView.class]);
+ NSRect tile=NSApp.dockTile.contentView.bounds;
+ assert(NSWidth(tile)>0&&NSContainsRect(tile,cameraBadgeRect(tile)));
+ assert(NSWidth(cameraBadgeRect(tile))<=NSWidth(tile)*.8*2/3);
+ editor.releasedWhenClosed=NO;
+ [editor close];
+ assert(!NSApp.dockTile.contentView);
+ editing=NO;
  puts("Compact mode and Dock reopen OK");exit(0);
 }
 @end
